@@ -36,6 +36,9 @@ public sealed class DashboardProjectDto
     /// <summary>Nejbližší milník projektu.</summary>
     public string Milestone { get; set; } = string.Empty;
 
+    /// <summary>Termín ve formátu ISO yyyy-MM-dd, nebo null bez termínu.</summary>
+    public string? DueDate { get; set; }
+
     /// <summary>Iniciály členů týmu.</summary>
     public List<string> Members { get; set; } = [];
 }

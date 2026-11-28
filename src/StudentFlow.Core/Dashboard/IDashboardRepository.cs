@@ -29,6 +29,7 @@ public sealed class DashboardProjectData
     public int OpenTasks { get; set; }
     public int OverdueTasks { get; set; }
     public string Milestone { get; set; } = "";
+    public string? DueDate { get; set; }
     public List<string> Members { get; set; } = [];
 }
 
@@ -39,6 +40,7 @@ public sealed class DashboardTaskData
     public string Name { get; set; } = "";
     public string Project { get; set; } = "";
     public string Deadline { get; set; } = "";
+    public string? DueDate { get; set; }
     public string Priority { get; set; } = "";
     public string Status { get; set; } = "";
     public bool Overdue { get; set; }
