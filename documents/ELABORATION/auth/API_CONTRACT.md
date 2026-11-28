@@ -86,10 +86,14 @@ vrátí `500 INTERNAL_ERROR` bez citlivých detailů a nevydá úspěšnou ident
   obsah. `200` ustaví sdílený stav identity pro dashboard i další stránky.
 - `user.accountType` obsahuje právě jednu hodnotu `STUDENT` nebo `TEACHER`.
   Další interní role se zde neposílají; chybějící nebo dvojí typ není platná identita.
-- Člen pokračuje na `/projects`, vyučující na `/teaching`. Přepínač mezi typy
-  účtu se nenabízí. Typ potřebný pro stránku se ověřuje i při přímém otevření URL.
+- Člen pokračuje na `/dashboard` (KAN-148), vyučující na `/teaching`.
+  Původní přehled projektů a úkolů člena zůstává na `/projects`.
+  Přepínač mezi typy účtu se nenabízí. Typ potřebný pro stránku se ověřuje
+  i při přímém otevření URL.
 - Dashboard sdílí stav poskytovatele autentizace, nevytváří vlastní identitu
   v `localStorage` a neodvozuje přihlášení z přítomnosti cookie.
+  Při změně ID přihlášeného uživatele se oba studentské přehledy
+  vytvoří znovu a načtou data nové identity.
 - Projektová API kontrolují členství nebo přidělený přístup na serveru při
   každém požadavku. `TEACHER` nedává přístup ke všem projektům. Vedení týmu
   vzniká z konkrétního členství, nikoli z globální role nebo typu účtu.
@@ -99,6 +103,34 @@ vrátí `500 INTERNAL_ERROR` bez citlivých detailů a nevydá úspěšnou ident
   viz [prototyp](../PROTOTYP.md#známá-omezení-prototypu).
 - Autentizace nevrací projekty ani jejich oprávnění. Obsah dashboardu dodává
   KAN-47 a navazující tasky; zde se vymezují cesty a předání identity.
+
+### Navazující kontrakt dashboardu (KAN-148, KAN-151 a KAN-152)
+
+Rozšíření používá existující endpoint `GET /api/dashboard`.
+Nejde o změnu JSON kontraktu autentizačních endpointů `/api/auth/*`.
+
+- Úspěšná odpověď: `200 OK`, objekt `{ projects, tasks }`.
+- Bez platné identity: `401 Unauthorized`.
+- Server odvozuje ID uživatele z ověřené identity, nikoli ze vstupu klienta.
+- `projects` obsahuje pouze projekty, jejichž členem je přihlášený uživatel.
+- `tasks` obsahuje pouze úkoly přiřazené tomuto uživateli v jeho projektech.
+- Statistiky postupu projektu zahrnují všechny úkoly týmu; osobní
+  statistiky zahrnují pouze úkoly přihlášeného uživatele.
+
+| Objekt | Pole | Typ | Význam |
+| --- | --- | --- | --- |
+| Projekt | `dueDate` | `string nebo null` | Termín odevzdání ve formátu ISO `yyyy-MM-dd`. |
+| Úkol | `dueDate` | `string nebo null` | Termín dokončení ve formátu ISO `yyyy-MM-dd`. |
+| Projekt | `milestone` | `string` | Původní zobrazovací formát `DD. MM. YYYY`. |
+| Úkol | `deadline` | `string` | Původní zobrazovací formát `DD. MM.`. |
+| Úkol | `overdue` | `boolean` | Otevřený úkol s termínem před dnešním pražským datem. |
+
+Při chybějícím termínu je `dueDate` rovno `null` a původní zobrazovací
+pole je prázdný řetězec. Dokončený úkol ani úkol bez termínu není zpožděný.
+
+Původní pole odpovědi zůstávají zachována. Frontend toleruje starší
+odpověď bez `dueDate`, ale kalendář neodhaduje chybějící rok.
+Kalendář používá úplná data a nevyžaduje novou databázovou migraci.
 
 ## Session a cookies
 

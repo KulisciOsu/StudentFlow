@@ -15,7 +15,8 @@ Ukázkové identity a obsah rozcestníku nejsou skutečná data ani implementace
 | :--- | :--- | :--- |
 | `/register` | Samostatné jméno a příjmení, e-mail, heslo, heslo znovu, radio tlačítka Člen a Vyučující. Všechna pole povinná, právě jeden typ. | „Vytvořit účet“ → `POST /register` → při `201` login s potvrzením. Odkaz „Přihlaste se“. |
 | `/login` | E-mail, heslo, volitelně „Zůstat přihlášen“. Nápověda „Přihlášení až na 30 dní na tomto zařízení“. | „Přihlásit se“ → `POST /login` → rozcestník podle typu účtu. Odkaz „Zaregistrujte se“. |
-| `/projects` | Hlavička s identitou a logoutem, pohled člena. | Pro typ Člen; bez přepínání typu účtu. Dashboard projektů a úkolů člena (KAN-47). |
+| `/dashboard` | Úvodní přehled člena po přihlášení. | Souhrnné karty, postup projektů, graf stavů, kalendář a termíny (KAN-148). |
+| `/projects` | Hlavička s identitou a logoutem, pohled člena. | Původní přehled projektů a úkolů člena (KAN-47), dostupný z hlavní navigace. |
 | `/teaching` | Stejná hlavička, pohled vyučujícího. | Pro typ Vyučující; bez přepínání typu účtu. Zatím prázdný přehled bez seznamu projektů. |
 
 API cesty jsou zkrácené; prefix je `/api/auth`. Hlavička obsahuje jméno z `/me`,
@@ -118,7 +119,7 @@ uživatele nesmí znovu naplnit privátní cache.
 | A04 | Neexistující/neaktivní účet či špatné heslo. | Shodné `401` bez potvrzení existence účtu. |
 | A05 | Login bez/s „Zůstat přihlášen“. | Absolutní 8 h / 30 dní; `/me` expiraci neprodlužuje. |
 | A06 | Refresh a přímá chráněná URL s platnou/neplatnou session. | Bez probliknutí dat; správné ověření nebo login. |
-| A07 | Člen / vyučující po loginu a refreshi. | `/projects` / `/teaching`; identita má právě jeden typ, přepínač se nenabízí. |
+| A07 | Člen / vyučující po loginu a refreshi. | `/dashboard` / `/teaching`; identita má právě jeden typ, přepínač se nenabízí. |
 | A08 | Logout a znovupoužití původní cookie. | Po `204` API cookie odmítne, tlačítko Zpět neodhalí data. |
 | A09 | Výpadek API při ověření, registraci, loginu, logoutu. | Žádný falešný úspěch či záměna chyby spojení za `401`. |
 | A10 | Chybějící/starý CSRF token a limit pokusů. | `403` / `429`, nejvýše jedna obnova tokenu. |

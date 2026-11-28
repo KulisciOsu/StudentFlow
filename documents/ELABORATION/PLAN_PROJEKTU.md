@@ -37,6 +37,29 @@ Původní stav k 22. 11. 2026; opravy A02–A04 doplněny v PR #24 (před slouč
 
 **Vyřešeno v PR #24 (před sloučením do `main`):** KAN-143 odstranil omezení A02 doplněním CSRF ochrany s odpovědí `403 CSRF_INVALID`; KAN-145 odstranil A03 kontrolou typu účtu před validací (`TEACHER` dostává `403`); KAN-146 odstranil A04 sjednocením limitů a povinného termínu, který nesmí být v minulosti. Dokládají to API integrační a frontendové testy. Omezení A01 a ostatní otevřené úkoly zůstávají beze změny.
 
+### Úvodní dashboard KAN-148
+
+Rozšíření prototypu připravené ve větvi
+`feature/KAN-148-intro-dashboard` doplňuje samostatný studentský přehled,
+statistiky, graf postupu, kalendář termínů a návaznou navigaci.
+
+| Oblast | Jira | Stav |
+| --- | --- | --- |
+| Návrh UI | KAN-149 | Implementováno |
+| REST API | KAN-151 | Implementováno |
+| Datový model a SQL | KAN-152 | Implementováno bez migrace |
+| Komponenty dashboardu | KAN-153 | Implementováno |
+| Grafy, statistiky a kalendář | KAN-154 | Implementováno |
+| Integrace a navigace | KAN-155 | Implementováno |
+| Automatizované testy | KAN-156 | Doplněny; finální ověření před PR |
+
+Před sloučením do `main` proběhne kontrola kódu, kompletní testovací
+sada a GitHub CI. Rozšíření nemění plán zbývajících funkcí na letní
+semestr ani stav ostatních otevřených rizik.
+
+Do backlogu zůstává automatická aktualizace termínů při přechodu
+pražského kalendářního dne bez obnovení stránky.
+
 ## Mezery v návrhu
 
 Wireframy pokrývají cílový stav všech případů užití. Datový návrh zatím pokrývá jen části, které tvoří prototyp:

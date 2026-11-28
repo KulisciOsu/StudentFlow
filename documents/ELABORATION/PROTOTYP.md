@@ -40,8 +40,8 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | FP05 až FP07 Úkoly, přiřazení, termíny | Letní semestr | UC05 |
 | FP08 Kanban nástěnka | Hotovo | UC01 v základním rozsahu |
 | FP09, FP10 Komentáře, přílohy | Letní semestr | UC02, UC03, UC08 |
-| FP11 Přehled práce | Hotovo | Přehled projektů a úkolů přihlášeného člena |
-| FP12 Statistiky | Částečně | Souhrny na přehledu člena. Statistiky jednotlivých členů (UC07) chybí. |
+| FP11 Přehled práce | Hotovo | Úvodní dashboard KAN-148: osobní statistiky, postup projektů, nejbližší termíny, kalendář a původní seznam projektů. |
+| FP12 Statistiky | Částečně | Souhrnné karty, graf stavů osobních úkolů a postup projektů. Podrobné statistiky jednotlivých členů (UC07) chybí. |
 | FP13 až FP15 Vyučující, milníky, oznámení | Letní semestr | UC09, UC10, UC11 |
 | NP01, NP02 Rychlost a plynulost | Ověřeno | E2E testy s limity 2 s a 0,5 s |
 | NP03 Bezpečnost | Částečně | Session, CSRF (včetně založení projektu), hashování a kontrola oprávnění fungují. Zbývá omezení A01. |
@@ -94,6 +94,59 @@ Omezení vycházejí z auditu souladu implementace s dokumentací z 20. 11. 2026
 | A07 | ER model připouštěl účet, který je současně členem i vyučujícím. | Rozpor s pravidlem jednoho typu účtu. | Vyřešeno: ER model upraven na jeden typ účtu. |
 | A08, A09 | Návody popisovaly některé hotové funkce jako nehotové a přehled testů byl zastaralý. | Matoucí pro dalšího vývojáře. | Řeší větev KAN-140 (Marek Szczepanik). |
 | A10 | Solution odkazoval na frontend s chybnou velikostí písmen v cestě. | Na Linuxu se frontend ze solution nenačte. | Řeší větev KAN-140 (Marek Szczepanik). |
+
+## Rozšíření úvodního dashboardu (KAN-148)
+
+Úvodní obrazovka studenta je dostupná na `/dashboard`. Původní seznam
+projektů a úkolů zůstává na `/projects`; přehled vyučujícího se nemění.
+
+Rozšíření zahrnuje:
+
+- KAN-149: návrh responzivního rozložení dashboardu.
+- KAN-151: rozšíření REST API o úplné kalendářní datum termínu.
+- KAN-152: rozšíření datových modelů a SQL projekce bez změny schématu.
+- KAN-153: úvodní přehled, načítací, prázdné a chybové stavy.
+- KAN-154: statistické karty, postup projektů, kruhový graf a kalendář.
+- KAN-155: integraci do navigace a přechody na nástěnku projektu.
+- KAN-156: jednotkové, komponentové, integrační a E2E testy.
+
+Kalendář zobrazuje termíny projektů a vlastní nedokončené úkoly.
+Umožňuje přepínání měsíců, filtrování termínů, návrat na dnešní datum
+a otevření nástěnky projektu. Rozhodným časovým pásmem je Europe/Prague.
+
+Rozšíření používá existující architekturu a endpoint
+`GET /api/dashboard`, bez nových externích knihoven a SQL migrací.
+Podrobnosti jsou v [API kontraktu](auth/API_CONTRACT.md).
+
+### Kontrola kvality KAN-148
+
+Při změně identity se oba studentské přehledy vytvoří znovu, aby
+neponechávaly data předchozího účtu. Validace úplného data je společná
+pro API klienta, kalendář a statistiky.
+
+Lokální kontrola po stabilizačních úpravách V3.1:
+ESLint, Vitest, frontendový i backendový build a kontrola Git diff
+proběhly úspěšně. xUnit: 459/459 úspěšných testů.
+
+Playwright (189 testovacích případů):
+- První kompletní běh: 175 úspěšných, 5 přeskočených,
+  4 neúspěšné ve WebKitu a 5 nedokončených případů.
+- Opakování neúspěšných a nedokončených případů:
+  8 úspěšných, 1 přeskočený, žádné selhání.
+- Regresní testy izolace identity: 6/6 úspěšných
+  v Chromium, Firefox a WebKit.
+
+Selhání WebKitu nebyla při opakování reprodukována bez změny kódu.
+Přesná příčina nestability není potvrzena. Kompletní sada nebyla
+úspěšná v jediném běhu, proto následuje nezávislé ověření v GitHub CI
+před sloučením do main.
+
+Známé omezení: při ponechání stránky otevřené přes půlnoc se nemusí
+automaticky aktualizovat dnešní datum a stav termínů. Aktualizaci
+zajistí nové načtení přehledu. Automatická obnova zůstává v backlogu.
+
+Toto rozšíření neřeší starší omezení přístupu vyučujícího (A01)
+ani plnou správu úkolů a milníků.
 
 ## Spuštění a testy
 
