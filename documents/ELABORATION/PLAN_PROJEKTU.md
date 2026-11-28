@@ -41,7 +41,7 @@ Původní stav k 22. 11. 2026; opravy A02–A04 doplněny v PR #24 (před slouč
 
 Rozšíření prototypu připravené ve větvi
 `feature/KAN-148-intro-dashboard` doplňuje samostatný studentský přehled,
-statistiky, graf postupu, kalendář termínů a návaznou navigaci.
+statistiky, graf stavů úkolů, postup projektů, kalendář termínů a navigaci.
 
 | Oblast | Jira | Stav |
 | --- | --- | --- |
@@ -51,10 +51,9 @@ statistiky, graf postupu, kalendář termínů a návaznou navigaci.
 | Komponenty dashboardu | KAN-153 | Implementováno |
 | Grafy, statistiky a kalendář | KAN-154 | Implementováno |
 | Integrace a navigace | KAN-155 | Implementováno |
-| Automatizované testy | KAN-156 | Doplněny; finální ověření před PR |
+| Automatizované testy | KAN-156 | Implementováno; ověření v CI před sloučením |
 
-Před sloučením do `main` proběhne kontrola kódu, kompletní testovací
-sada a GitHub CI. Rozšíření nemění plán zbývajících funkcí na letní
+Podmínkou sloučení do `main` je týmové review a úspěšný GitHub CI. Rozšíření nemění plán zbývajících funkcí na letní
 semestr ani stav ostatních otevřených rizik.
 
 Do backlogu zůstává automatická aktualizace termínů při přechodu

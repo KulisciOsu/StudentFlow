@@ -59,14 +59,20 @@ describe('Validace termínů v API dashboardu', () => {
     await expect(getDashboard()).resolves.toEqual(payload)
   })
 
-  it('zachovává kompatibilitu se starší odpovědí bez dueDate', async () => {
-    const payload = {
+  it('odmítá odpověď bez povinného dueDate projektu', async () => {
+    mockResponse(JSON.parse(JSON.stringify({
+      ...data,
       projects: [{ ...data.projects[0], dueDate: undefined }],
-      tasks: [{ ...data.tasks[0], dueDate: undefined }],
-    }
+    })))
+    await expect(getDashboard()).rejects.toThrow('API vrátilo neočekávaná data dashboardu.')
+  })
 
-    mockResponse(payload)
-    await expect(getDashboard()).resolves.toEqual(payload)
+  it('odmítá odpověď bez povinného dueDate úkolu', async () => {
+    mockResponse(JSON.parse(JSON.stringify({
+      ...data,
+      tasks: [{ ...data.tasks[0], dueDate: undefined }],
+    })))
+    await expect(getDashboard()).rejects.toThrow('API vrátilo neočekávaná data dashboardu.')
   })
 
   for (const invalid of [

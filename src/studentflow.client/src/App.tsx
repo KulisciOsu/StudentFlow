@@ -10,6 +10,7 @@ import { Dashboard } from './components/dashboard/Dashboard'
 import { OverviewDashboard } from './components/dashboard/overview/OverviewDashboard'
 import { KanbanBoard } from './components/kanban/board/KanbanBoard'
 import { ProjectSettingsPage } from './components/projects/settings/ProjectSettingsPage'
+import type { HomeLink, NavigateTo } from './models/navigation/NavigationTypes'
 import './App.scss'
 
 type Route = { path: string; email?: string; notice?: string }
@@ -22,6 +23,36 @@ type Navigate = (
 function Redirect({ to, navigate }: { to: string; navigate: Navigate }) {
   useEffect(() => navigate(to, { replace: true }), [to, navigate])
   return <p role="status">Přesměrováváme…</p>
+}
+
+const overviewLinks: HomeLink[] = [
+  { path: '/dashboard', label: 'Přehled' },
+  { path: '/projects', label: 'Moje projekty' },
+]
+
+/** Navigace mezi studentskými přehledy zachovává běžné chování odkazů. */
+function OverviewNavigation({ currentPath, onNavigate }: {
+  currentPath: string
+  onNavigate: NavigateTo
+}) {
+  return (
+    <nav className="overview-nav" aria-label="Hlavní navigace">
+      {overviewLinks.map(item => (
+        <a
+          key={item.path}
+          href={item.path}
+          aria-current={currentPath === item.path ? 'page' : undefined}
+          onClick={event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+            event.preventDefault()
+            if (currentPath !== item.path) onNavigate(item.path)
+          }}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  )
 }
 
 /** Volí stránky podle ověřené identity a typu účtu. */
@@ -141,20 +172,7 @@ function App() {
         <>
           <AuthHeader />
           {user.accountType === 'STUDENT' && (route.path === '/dashboard' || route.path === '/projects') && (
-            <nav className="overview-nav" aria-label="Hlavní navigace">
-              {[
-                { path: '/dashboard', label: 'Přehled' },
-                { path: '/projects', label: 'Moje projekty' },
-              ].map(item => (
-                <a key={item.path} href={item.path}
-                  aria-current={route.path === item.path ? 'page' : undefined}
-                  onClick={event => {
-                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
-                    event.preventDefault()
-                    if (route.path !== item.path) navigate(item.path)
-                  }}>{item.label}</a>
-              ))}
-            </nav>
+            <OverviewNavigation currentPath={route.path} onNavigate={navigate} />
           )}
 
           {wrongType ? (

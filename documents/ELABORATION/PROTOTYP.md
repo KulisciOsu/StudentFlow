@@ -97,56 +97,23 @@ Omezení vycházejí z auditu souladu implementace s dokumentací z 20. 11. 2026
 
 ## Rozšíření úvodního dashboardu (KAN-148)
 
-Úvodní obrazovka studenta je dostupná na `/dashboard`. Původní seznam
-projektů a úkolů zůstává na `/projects`; přehled vyučujícího se nemění.
+Přehled studenta na `/dashboard` zobrazuje souhrny osobních úkolů,
+postup projektů, graf stavů, nadcházející termíny a měsíční kalendář.
+Původní seznam projektů a úkolů zůstává na `/projects`; přehled vyučujícího
+se nemění. Kalendář zahrnuje i minulé projektové termíny, zatímco seznam
+nejbližších projektových termínů zobrazuje nejvýše šest od dnešního dne.
 
-Rozšíření zahrnuje:
+Rozšíření používá existující endpoint `GET /api/dashboard` bez nových
+externích závislostí a SQL migrací. Datum se řídí pásmem Europe/Prague,
+při změně identity se oba studentské přehledy vytvoří znovu.
 
-- KAN-149: návrh responzivního rozložení dashboardu.
-- KAN-151: rozšíření REST API o úplné kalendářní datum termínu.
-- KAN-152: rozšíření datových modelů a SQL projekce bez změny schématu.
-- KAN-153: úvodní přehled, načítací, prázdné a chybové stavy.
-- KAN-154: statistické karty, postup projektů, kruhový graf a kalendář.
-- KAN-155: integraci do navigace a přechody na nástěnku projektu.
-- KAN-156: jednotkové, komponentové, integrační a E2E testy.
+Rozhraní je popsáno v [API kontraktu](auth/API_CONTRACT.md), rozsah Jira
+úkolů a známé omezení v [plánu projektu](PLAN_PROJEKTU.md#úvodní-dashboard-kan-148).
+Automatizované testy pokrývají termíny, statistiky, kalendář, navigaci a
+izolaci dat. Výsledky ověření jsou dostupné v GitHub Actions u příslušného PR.
 
-Kalendář zobrazuje termíny projektů a vlastní nedokončené úkoly.
-Umožňuje přepínání měsíců, filtrování termínů, návrat na dnešní datum
-a otevření nástěnky projektu. Rozhodným časovým pásmem je Europe/Prague.
-
-Rozšíření používá existující architekturu a endpoint
-`GET /api/dashboard`, bez nových externích knihoven a SQL migrací.
-Podrobnosti jsou v [API kontraktu](auth/API_CONTRACT.md).
-
-### Kontrola kvality KAN-148
-
-Při změně identity se oba studentské přehledy vytvoří znovu, aby
-neponechávaly data předchozího účtu. Validace úplného data je společná
-pro API klienta, kalendář a statistiky.
-
-Lokální kontrola po stabilizačních úpravách V3.1:
-ESLint, Vitest, frontendový i backendový build a kontrola Git diff
-proběhly úspěšně. xUnit: 459/459 úspěšných testů.
-
-Playwright (189 testovacích případů):
-- První kompletní běh: 175 úspěšných, 5 přeskočených,
-  4 neúspěšné ve WebKitu a 5 nedokončených případů.
-- Opakování neúspěšných a nedokončených případů:
-  8 úspěšných, 1 přeskočený, žádné selhání.
-- Regresní testy izolace identity: 6/6 úspěšných
-  v Chromium, Firefox a WebKit.
-
-Selhání WebKitu nebyla při opakování reprodukována bez změny kódu.
-Přesná příčina nestability není potvrzena. Kompletní sada nebyla
-úspěšná v jediném běhu, proto následuje nezávislé ověření v GitHub CI
-před sloučením do main.
-
-Známé omezení: při ponechání stránky otevřené přes půlnoc se nemusí
-automaticky aktualizovat dnešní datum a stav termínů. Aktualizaci
-zajistí nové načtení přehledu. Automatická obnova zůstává v backlogu.
-
-Toto rozšíření neřeší starší omezení přístupu vyučujícího (A01)
-ani plnou správu úkolů a milníků.
+Starší omezení přístupu vyučujícího (A01) ani plná správa úkolů a milníků
+nejsou součástí tohoto rozšíření.
 
 ## Spuštění a testy
 

@@ -1,5 +1,6 @@
 import type { DashboardData, DashboardProject, DashboardTask } from '../../../services/dashboard/dashboardApi'
-import { isDateKey } from '../../../utils/dates/dateKey'
+
+type DatedDashboardTask = DashboardTask & { dueDate: string }
 
 /** Postup projektu vychází ze všech úkolů týmu, nikoli jen z úkolů uživatele. */
 export function projectProgress(project: DashboardProject): number {
@@ -21,9 +22,9 @@ export function buildOverview(data: DashboardData) {
     if (group) group.count += 1
     else groups.set(key, { label, done: task.completed, count: 1 })
   }
-  // API řadí otevřené úkoly podle skutečného data v PostgreSQL. Text DD. MM. nelze bezpečně řadit bez roku.
-  const dated = open.filter(task => task.deadline.trim() !== '')
-  const deadlines: DashboardTask[] = [
+  // API řadí otevřené úkoly podle skutečného data v PostgreSQL.
+  const dated = open.filter((task): task is DatedDashboardTask => task.dueDate !== null)
+  const deadlines = [
     ...dated.filter(task => task.overdue),
     ...dated.filter(task => !task.overdue),
   ].slice(0, 6)
@@ -37,20 +38,11 @@ export function buildOverview(data: DashboardData) {
   }
 }
 
-/** Převede český formát termínu projektu na řaditelný klíč, neplatná data ignoruje. */
-export function projectDeadlineKey(value: string): string | null {
-  const match = /^(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})$/.exec(value.trim())
-  if (!match) return null
-  const [, day, month, year] = match
-  const key = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
-  return isDateKey(key) ? key : null
-}
-
-/** Termíny projektů obsahují celý rok, proto je lze bezpečně řadit. */
-export function projectDeadlines(projects: DashboardProject[]) {
+/** Vrátí nejvýše šest nadcházejících projektových termínů včetně dneška. */
+export function projectDeadlines(projects: DashboardProject[], today: string) {
   return projects.flatMap(project => {
-    const date = project.dueDate === undefined ? projectDeadlineKey(project.milestone) : isDateKey(project.dueDate) ? project.dueDate : null
-    return date ? [{ project, date }] : []
+    const date = project.dueDate
+    return date !== null && date >= today ? [{ project, date }] : []
   }).sort((a, b) => a.date.localeCompare(b.date) || a.project.id - b.project.id).slice(0, 6)
 }
 

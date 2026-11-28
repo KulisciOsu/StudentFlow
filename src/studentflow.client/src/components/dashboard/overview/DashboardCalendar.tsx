@@ -19,7 +19,7 @@ export function DashboardCalendar({ data, today, onOpenProject }: CalendarProps)
   const [month, setMonth] = useState(today.slice(0, 7))
   const [selected, setSelected] = useState<string | null>(today)
   const [filter, setFilter] = useState<CalendarFilter>('all')
-  const grouped = eventsByDate(calendarEvents(data, today), filter)
+  const grouped = eventsByDate(calendarEvents(data), filter)
   const selectedEvents = selected ? grouped.get(selected) ?? [] : []
 
   function navigateMonth(delta: number) {

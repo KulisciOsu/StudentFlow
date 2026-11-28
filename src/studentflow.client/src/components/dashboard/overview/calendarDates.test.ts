@@ -25,16 +25,17 @@ describe('Kalendář termínů', () => {
   })
   it('zobrazuje otevřené úkoly i projekty v přesném roce a neodhaduje chybějící datum', () => {
     const data: DashboardData = { projects: [project, { ...project, id: 2, dueDate: null }], tasks: [task, { ...task, id: 2, completed: true }, { ...task, id: 3, dueDate: null }, { ...task, id: 4, dueDate: '2027-01-01' }] }
-    const events = calendarEvents(data, '2026-12-31')
+    const events = calendarEvents(data)
     expect(events.map(e => e.id)).toEqual(['task:1:1', 'project:1', 'task:1:4'])
     expect(events[0].overdue).toBe(false)
     expect(eventsByDate(events, 'all').get('2027-01-01')).toHaveLength(2)
     expect(eventsByDate(events, 'projects').get('2027-01-01')).toHaveLength(1)
     expect(eventsByDate(events, 'tasks').get('2027-01-01')).toHaveLength(1)
   })
-  it('označuje pouze otevřený úkol po termínu, nikoli projekt s uplynulým termínem', () => {
-    const events = calendarEvents({ projects: [project], tasks: [task] }, '2027-01-02')
+  it('přebírá zpoždění ze serveru a projekt neoznačuje jako zpožděný úkol', () => {
+    const events = calendarEvents({ projects: [project], tasks: [{ ...task, overdue: true }] })
     expect(events.map(e => e.overdue)).toEqual([true, false])
-    expect(calendarEvents({ projects: [], tasks: [] }, '2027-01-02')).toEqual([])
+    expect(calendarEvents({ projects: [], tasks: [task] })[0].overdue).toBe(false)
+    expect(calendarEvents({ projects: [], tasks: [] })).toEqual([])
   })
 })

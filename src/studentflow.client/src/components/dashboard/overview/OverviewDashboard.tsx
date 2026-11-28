@@ -5,7 +5,6 @@ import { buildOverview, projectProgress, projectDeadlines, pragueToday, chartSeg
 import './OverviewDashboard.scss'
 import { DashboardCalendar } from './DashboardCalendar'
 import { formatCalendarDate } from './calendarDates'
-import { isDateKey } from '../../../utils/dates/dateKey'
 
 type MetricIcon = 'projects' | 'open' | 'done' | 'overdue'
 
@@ -20,14 +19,13 @@ function OverviewIcon({ kind }: { kind: MetricIcon }) {
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]} /></svg>
 }
 
-const openColors = ['#416da4', '#956019', '#8061ad', '#087d91', '#536579']
-const doneColors = ['#26775c', '#52936c', '#376b79']
-
-/** Barvy stavů zachovávají význam dokončených úkolů a legendu. */
-function statusColors(groups: { done: boolean }[]) {
+/** Přiřadí stavům společné barevné třídy grafu a legendy. */
+function statusColorClasses(groups: { done: boolean }[]) {
   let open = 0
   let done = 0
-  return groups.map(group => group.done ? doneColors[done++ % doneColors.length] : openColors[open++ % openColors.length])
+  return groups.map(group => group.done
+    ? `overview__chart-color--done-${done++ % 3 + 1}`
+    : `overview__chart-color--open-${open++ % 5 + 1}`)
 }
 
 type OverviewProps = {
@@ -59,16 +57,16 @@ export function OverviewDashboard({ onOpenProject, onProjects, onCreateProject }
 
   const stats = state.status === 'ready' ? buildOverview(state.data) : null
 
-  const projectDates = state.status === 'ready' ? projectDeadlines(state.data.projects) : []
   const today = pragueToday()
+  const projectDates = state.status === 'ready' ? projectDeadlines(state.data.projects, today) : []
   const segments = chartSegments(stats?.groups ?? [])
-  const colors = statusColors(stats?.groups ?? [])
+  const colorClasses = statusColorClasses(stats?.groups ?? [])
 
   return (
     <section className="overview" aria-labelledby="overview-title">
       <div className="overview__heading">
         <div>
-          <h2 id="overview-title">Úvodní dashboard</h2>
+          <h2 id="overview-title">Přehled</h2>
           <p>Vaše projekty, úkoly a termíny na jednom místě.</p>
         </div>
         <button type="button" className="overview__primary" onClick={onCreateProject}>+ Založit projekt</button>
@@ -112,16 +110,16 @@ export function OverviewDashboard({ onOpenProject, onProjects, onCreateProject }
               <div className="overview__chart-layout">
                 <div className="overview__chart" aria-hidden="true">
                   <svg viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="47" fill="none" stroke="#e5eaf1" strokeWidth="13" />
+                    <circle cx="60" cy="60" r="47" fill="none" className="overview__chart-track" strokeWidth="13" />
                     {segments.map((segment, index) => <circle key={index} cx="60" cy="60" r="47" pathLength="100"
-                      fill="none" stroke={colors[index]} strokeWidth="13" strokeDasharray={`${segment.length} ${100 - segment.length}`}
+                      fill="none" stroke="currentColor" className={colorClasses[index]} strokeWidth="13" strokeDasharray={`${segment.length} ${100 - segment.length}`}
                       strokeDashoffset={-segment.offset} transform="rotate(-90 60 60)" />)}
                   </svg>
                   <div className="overview__chart-center"><strong>{stats.open + stats.done}</strong><span>úkolů celkem</span></div>
                 </div>
                 {stats.groups.length === 0 ? <p>Zatím nemáte žádné úkoly.</p> : <ul className="overview__legend" aria-label="Počty úkolů podle stavu">
                   {stats.groups.map((group, index) => <li key={`${group.done}:${group.label}`}>
-                    <span className="overview__swatch" style={{ backgroundColor: colors[index] }} aria-hidden="true" />
+                    <span className={`overview__swatch ${colorClasses[index]}`} aria-hidden="true" />
                     <span>{group.label}{group.done ? ' (dokončeno)' : ''}</span><strong>{group.count}</strong>
                   </li>)}
                 </ul>}
@@ -143,15 +141,15 @@ export function OverviewDashboard({ onOpenProject, onProjects, onCreateProject }
               {stats.deadlines.length === 0 ? <div className="overview__empty"><OverviewIcon kind="done" /><p>Nemáte otevřené úkoly s termínem.</p></div> : <ul className="overview__list">
                 {stats.deadlines.map(task => <li className="overview__deadline" key={`${task.projectId}:${task.id}`}>
                   <div><button type="button" className="overview__link" onClick={() => onOpenProject(task.projectId)}>{task.name}</button><small>{task.project} · {task.status}</small></div>
-                  <span className={task.overdue ? 'overview__late' : ''}>{isDateKey(task.dueDate) ? formatCalendarDate(task.dueDate) : task.deadline}{task.overdue && ' · po termínu'}</span>
+                  <span className={task.overdue ? 'overview__late' : ''}>{formatCalendarDate(task.dueDate)}{task.overdue && ' · po termínu'}</span>
                 </li>)}
               </ul>}
             </> : <>
-              <p className="overview__hint">Termíny odevzdání projektů. Zobrazeno nejvýše šest projektů.</p>
-              {projectDates.length === 0 ? <div className="overview__empty"><OverviewIcon kind="projects" /><p>Žádné projekty s uvedeným termínem.</p></div> : <ul className="overview__list">
+              <p className="overview__hint">Nadcházející termíny odevzdání včetně dneška. Zobrazeno nejvýše šest projektů.</p>
+              {projectDates.length === 0 ? <div className="overview__empty"><OverviewIcon kind="projects" /><p>Žádné nadcházející termíny projektů.</p></div> : <ul className="overview__list">
                 {projectDates.map(({ project, date }) => <li className="overview__deadline" key={project.id}>
                   <div><button type="button" className="overview__link" onClick={() => onOpenProject(project.id)}>{project.name}</button><small>{project.team}</small></div>
-                  <span className={date < today ? 'overview__late' : ''}>{formatCalendarDate(date)}{date < today ? ' · termín uplynul' : date === today ? ' · dnes' : ''}</span>
+                  <span>{formatCalendarDate(date)}{date === today ? ' · dnes' : ''}</span>
                 </li>)}
               </ul>}
             </>}

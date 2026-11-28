@@ -1,3 +1,9 @@
+@use 'sass:list';
+
+$overview-chart-open-colors: #416da4, #956019, #8061ad, #087d91, #536579;
+$overview-chart-done-colors: #26775c, #52936c, #376b79;
+$overview-chart-track-color: #e5eaf1;
+
 .overview-nav {
   display: flex;
   flex-wrap: wrap;
@@ -84,7 +90,14 @@
   &__chart-center span { color: #536579; font-size: .75rem; margin-top: .3rem; }
   &__legend { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
   &__legend li { display: grid; grid-template-columns: .65rem minmax(0, 1fr) auto; align-items: center; gap: .5rem; font-size: .875rem; overflow-wrap: anywhere; }
-  &__swatch { width: .65rem; height: .65rem; border-radius: 50%; }
+  &__swatch { width: .65rem; height: .65rem; border-radius: 50%; background-color: currentColor; }
+  &__chart-track { stroke: $overview-chart-track-color; }
+  @for $index from 1 through list.length($overview-chart-open-colors) {
+    &__chart-color--open-#{$index} { color: list.nth($overview-chart-open-colors, $index); }
+  }
+  @for $index from 1 through list.length($overview-chart-done-colors) {
+    &__chart-color--done-#{$index} { color: list.nth($overview-chart-done-colors, $index); }
+  }
   &__chart-summary { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-top: .75rem; border-top: 1px solid #e5eaf1; font-size: .875rem; }
   &__tabs { display: flex; flex-wrap: wrap; gap: .2rem; background: #eef2f7; border-radius: .5rem; padding: .2rem; }
   &__tabs button { background: transparent; color: #1e3a5f; border: 0; border-radius: .35rem; padding: .5rem .75rem; font: inherit; font-size: .875rem; cursor: pointer; min-height: 44px; }

@@ -49,7 +49,8 @@ async function mockStudentApi(page: Page) {
           total: 5,
           openTasks: 3,
           overdueTasks: 0,
-          milestone: 'První milník',
+          milestone: '15. 01. 2099',
+          dueDate: '2099-01-15',
           members: ['Přihlášený uživatel'],
         },
       ],
@@ -59,7 +60,8 @@ async function mockStudentApi(page: Page) {
           projectId: 1,
           name: 'Čištění datasetu',
           project: 'Testovací projekt',
-          deadline: '2099-01-15',
+          deadline: '15. 01.',
+          dueDate: '2099-01-15',
           priority: 'medium',
           status: 'Probíhá',
           overdue: false,
@@ -70,7 +72,8 @@ async function mockStudentApi(page: Page) {
           projectId: 1,
           name: 'Analýza požadavků',
           project: 'Testovací projekt',
-          deadline: '2099-01-15',
+          deadline: '15. 01.',
+          dueDate: '2099-01-15',
           priority: 'high',
           status: 'Hotovo',
           overdue: false,
@@ -81,7 +84,8 @@ async function mockStudentApi(page: Page) {
           projectId: 1,
           name: 'Příprava dokumentace',
           project: 'Testovací projekt',
-          deadline: '2099-01-20',
+          deadline: '20. 01.',
+          dueDate: '2099-01-20',
           priority: 'low',
           status: 'K provedení',
           overdue: false,
@@ -92,7 +96,8 @@ async function mockStudentApi(page: Page) {
           projectId: 1,
           name: 'Kontrola výsledků',
           project: 'Testovací projekt',
-          deadline: '2099-01-25',
+          deadline: '25. 01.',
+          dueDate: '2099-01-25',
           priority: 'medium',
           status: 'K provedení',
           overdue: false,
@@ -413,7 +418,8 @@ test('úvodní dashboard zobrazuje statistiky, postup a navigaci', async ({ page
   await mockStudentApi(page)
   await page.goto('/')
   await expect(page).toHaveURL('/dashboard')
-  await expect(page.getByRole('heading', { name: 'Úvodní dashboard', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Přehled', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Přehled', exact: true })).toHaveAttribute('aria-current', 'page')
   const metrics = page.locator('.overview__metrics')
   await expect(metrics.locator('dd')).toHaveText(['1', '3', '1', '0'])
   await expect(page.getByRole('progressbar', { name: 'Postup projektu Testovací projekt' })).toHaveAttribute('value', '40')

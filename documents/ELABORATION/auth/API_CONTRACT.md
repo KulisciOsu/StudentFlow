@@ -128,9 +128,10 @@ Nejde o změnu JSON kontraktu autentizačních endpointů `/api/auth/*`.
 Při chybějícím termínu je `dueDate` rovno `null` a původní zobrazovací
 pole je prázdný řetězec. Dokončený úkol ani úkol bez termínu není zpožděný.
 
-Původní pole odpovědi zůstávají zachována. Frontend toleruje starší
-odpověď bez `dueDate`, ale kalendář neodhaduje chybějící rok.
-Kalendář používá úplná data a nevyžaduje novou databázovou migraci.
+Pole `dueDate` je povinné v každém projektu i úkolu, při absenci termínu
+má hodnotu `null`. Frontend používá úplné datum pro kalendář i přehled
+termínů a stav `overdue` přebírá z API. Původní zobrazovací pole zůstávají
+pro seznam projektů a úkolů. Nová databázová migrace není potřeba.
 
 ## Session a cookies
 
