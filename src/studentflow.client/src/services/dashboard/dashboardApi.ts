@@ -1,3 +1,5 @@
+import { isDateKey } from '../../utils/dates/dateKey'
+
 /**
  * Projekt vrácený API pro hlavní dashboard.
  */
@@ -12,6 +14,8 @@ export type DashboardProject = {
   openTasks: number
   overdueTasks: number
   milestone: string
+  /** Celé datum z API; starší odpověď může pole vynechat. */
+  dueDate?: string | null
   members: string[]
 }
 
@@ -24,6 +28,8 @@ export type DashboardTask = {
   name: string
   project: string
   deadline: string
+  /** Celé datum z API; starší odpověď může pole vynechat. */
+  dueDate?: string | null
   priority: string
   status: string
   overdue: boolean
@@ -42,6 +48,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
+/** Ověří ISO datum; starší odpověď bez pole zůstává kompatibilní. */
+function isOptionalDate(value: unknown): boolean {
+  return value === undefined || value === null || isDateKey(value)
+}
+
 function isDashboardProject(value: unknown): value is DashboardProject {
   if (!isRecord(value)) return false
 
@@ -57,6 +68,7 @@ function isDashboardProject(value: unknown): value is DashboardProject {
     typeof value.openTasks === 'number' &&
     typeof value.overdueTasks === 'number' &&
     typeof value.milestone === 'string' &&
+    isOptionalDate(value.dueDate) &&
     Array.isArray(value.members) &&
     value.members.every((member) => typeof member === 'string')
   )
@@ -73,6 +85,7 @@ function isDashboardTask(value: unknown): value is DashboardTask {
     typeof value.name === 'string' &&
     typeof value.project === 'string' &&
     typeof value.deadline === 'string' &&
+    isOptionalDate(value.dueDate) &&
     typeof value.priority === 'string' &&
     typeof value.status === 'string' &&
     typeof value.overdue === 'boolean' &&
