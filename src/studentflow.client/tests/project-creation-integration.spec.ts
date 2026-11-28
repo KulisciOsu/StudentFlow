@@ -355,6 +355,8 @@ test('dashboard člena zachová filtry úkolů a oba vstupy do založení projek
 
   await page.goto('/')
 
+  await expect(page).toHaveURL('/dashboard')
+  await page.getByRole('link', { name: 'Moje projekty', exact: true }).click()
   await expect(page).toHaveURL('/projects')
   await expect(page.getByRole('heading', { name: 'Moje projekty', exact: true })).toBeVisible()
 
@@ -405,3 +407,156 @@ test('výpadek ověření identity neotevře formulář projektu', async ({ page
   await expect(page.getByRole('heading', { name: 'Přihlášení se nepodařilo ověřit' })).toBeVisible()
   await expect(page.getByLabel('Název projektu')).toHaveCount(0)
 })
+
+test('úvodní dashboard zobrazuje statistiky, postup a navigaci', async ({ page }) => {
+  await mockSession(page, 'STUDENT')
+  await mockStudentApi(page)
+  await page.goto('/')
+  await expect(page).toHaveURL('/dashboard')
+  await expect(page.getByRole('heading', { name: 'Úvodní dashboard', exact: true })).toBeVisible()
+  const metrics = page.locator('.overview__metrics')
+  await expect(metrics.locator('dd')).toHaveText(['1', '3', '1', '0'])
+  await expect(page.getByRole('progressbar', { name: 'Postup projektu Testovací projekt' })).toHaveAttribute('value', '40')
+  await expect(page.getByRole('button', { name: 'Čištění datasetu', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Analýza požadavků', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Moje projekty', exact: true }).click()
+  await expect(page).toHaveURL('/projects')
+  await page.goBack()
+  await expect(page).toHaveURL('/dashboard')
+  await page.getByRole('button', { name: 'Testovací projekt', exact: true }).click()
+  await expect(page).toHaveURL('/board/1')
+})
+
+test('úvodní dashboard zpracuje chybu a následně prázdná data', async ({ page }) => {
+  await mockSession(page, 'STUDENT')
+  await page.route('**/api/dashboard', route => route.fulfill({ status: 503 }))
+  await page.goto('/dashboard')
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.locator('.overview__metrics')).toHaveCount(0)
+  await page.unroute('**/api/dashboard')
+  await page.route('**/api/dashboard', route => route.fulfill({ json: { projects: [], tasks: [] } }))
+  await page.getByRole('button', { name: 'Zkusit znovu', exact: true }).click()
+  await expect(page.locator('.overview__metrics dd')).toHaveText(['0', '0', '0', '0'])
+  await expect(page.getByText('Zatím nemáte žádný projekt.', { exact: true })).toBeVisible()
+})
+
+test('vyučující nemá přístup k úvodnímu dashboardu studenta', async ({ page }) => {
+  await mockSession(page, 'TEACHER')
+  await page.goto('/dashboard')
+  await expect(page.getByRole('heading', { name: 'Přístup odepřen' })).toBeVisible()
+  await expect(page.locator('.overview__metrics')).toHaveCount(0)
+})
+
+test('kalendář dashboardu filtruje termíny a otevře příslušnou nástěnku', async ({ page }) => {
+  await mockSession(page, 'STUDENT')
+  await mockStudentApi(page)
+  await page.unroute('**/api/dashboard')
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  await page.route('**/api/dashboard', route => route.fulfill({ json: {
+    projects: [{ id: 1, name: 'Projekt kalendáře', team: 'Tým', membersCount: 1, role: 'Člen', completed: 0, total: 1, openTasks: 1, overdueTasks: 0, milestone: '', dueDate: today, members: [] }],
+    tasks: [{ id: 20, projectId: 1, name: 'Úkol kalendáře', project: 'Projekt kalendáře', deadline: 'Dnes', dueDate: today, priority: 'Střední', status: 'K řešení', overdue: false, completed: false }],
+  } }))
+  await page.goto('/dashboard')
+  const calendar = page.getByRole('region', { name: 'Kalendář termínů' })
+  await expect(calendar.getByRole('button', { name: 'Úkol kalendáře', exact: true })).toBeVisible()
+  await expect(calendar.getByRole('button', { name: 'Projekt kalendáře', exact: true })).toBeVisible()
+  await calendar.getByRole('button', { name: 'Projekty', exact: true }).click()
+  await expect(calendar.getByRole('button', { name: 'Úkol kalendáře', exact: true })).toHaveCount(0)
+  await calendar.getByRole('button', { name: 'Následující měsíc' }).click()
+  await expect(calendar.getByText('Vyberte den pro zobrazení termínů.')).toBeVisible()
+  await calendar.getByRole('button', { name: 'Dnes', exact: true }).click()
+  await calendar.getByRole('button', { name: 'Projekt kalendáře', exact: true }).click()
+  await expect(page).toHaveURL('/board/1')
+})
+
+// Změna identity nesmí ponechat data předchozího uživatele.
+for (const path of ['/dashboard', '/projects']) {
+  test(`změna identity obnoví izolovaný přehled na ${path}`, async ({ page }) => {
+    let userId = '1'
+
+    await page.route('**/api/auth/me', route => route.fulfill({
+      json: {
+        user: {
+          id: userId,
+          displayName: `Testovací uživatel ${userId}`,
+          email: `user${userId}@example.test`,
+          accountType: 'STUDENT',
+        },
+        session: {
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+          persistent: false,
+        },
+      },
+    }))
+
+    let release!: () => void
+
+    const secondUserGate = new Promise<void>(resolve => {
+      release = resolve
+    })
+
+    await page.route('**/api/dashboard', async route => {
+      const requestedUser = userId
+
+      if (requestedUser === '2') {
+        await secondUserGate
+      }
+
+      await route.fulfill({
+        json: {
+          projects: [{
+            id: Number(requestedUser),
+            name: `Soukromý projekt ${requestedUser}`,
+            team: `Tým ${requestedUser}`,
+            membersCount: 1,
+            role: 'Člen',
+            completed: 0,
+            total: 0,
+            openTasks: 0,
+            overdueTasks: 0,
+            milestone: '',
+            dueDate: null,
+            members: [],
+          }],
+          tasks: [],
+        },
+      })
+    })
+
+    try {
+      await page.goto(path)
+
+      await expect(
+        page.getByText('Soukromý projekt 1', { exact: true })
+      ).toBeVisible()
+
+      userId = '2'
+
+      // Simuluje oznámení o změně přihlášení z jiné karty.
+      await page.evaluate(() => {
+        const channel = new BroadcastChannel('studentflow-auth')
+        channel.postMessage('changed')
+        channel.close()
+      })
+
+      await expect(
+        page.getByText('Testovací uživatel 2', { exact: true }).first()
+      ).toBeVisible()
+
+      // Data původního účtu musí zmizet ještě před novou odpovědí API.
+      await expect(
+        page.getByText('Soukromý projekt 1', { exact: true })
+      ).toHaveCount(0)
+
+      release()
+
+      await expect(
+        page.getByText('Soukromý projekt 2', { exact: true })
+      ).toBeVisible()
+
+      await expect(page).toHaveURL(path)
+    } finally {
+      release()
+    }
+  })
+}

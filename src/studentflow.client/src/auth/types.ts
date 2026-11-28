@@ -21,4 +21,4 @@ export function isIdentity(value: unknown): value is Identity {
     && Object.keys(value.session).length === 2 && typeof value.session.expiresAt === 'string'
     && Number.isFinite(Date.parse(value.session.expiresAt)) && typeof value.session.persistent === 'boolean'
 }
-export const homeFor = (user: AuthUser) => user.accountType === 'STUDENT' ? '/projects' : '/teaching'
+export const homeFor = (user: AuthUser) => user.accountType === 'STUDENT' ? '/dashboard' : '/teaching'

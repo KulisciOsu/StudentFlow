@@ -72,7 +72,7 @@ describe('login form and navigation rules', () => {
     expect(validateLogin({ ...fields, password: '🦉'.repeat(129) })).toHaveProperty('password')
   })
   it('chooses the single account type home', () => {
-    expect(homeFor(identity.user)).toBe('/projects')
+    expect(homeFor(identity.user)).toBe('/dashboard')
     expect(homeFor({ ...identity.user, accountType: 'TEACHER' })).toBe('/teaching')
   })
 })

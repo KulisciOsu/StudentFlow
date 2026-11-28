@@ -7,6 +7,7 @@ import { useAuth } from './auth/AuthContext'
 import { homeFor } from './auth/types'
 import { CreateProjectPage } from './components/projects/create/CreateProjectPage'
 import { Dashboard } from './components/dashboard/Dashboard'
+import { OverviewDashboard } from './components/dashboard/overview/OverviewDashboard'
 import { KanbanBoard } from './components/kanban/board/KanbanBoard'
 import { ProjectSettingsPage } from './components/projects/settings/ProjectSettingsPage'
 import './App.scss'
@@ -116,6 +117,8 @@ function App() {
     const { user } = state.identity
     const home = homeFor(user)
     const homeLabel = user.accountType === 'STUDENT' ? 'Moje projekty' : 'Můj přehled'
+    // Drobečková navigace projektů vede na seznam, nikoli na úvodní přehled.
+    const projectHome = user.accountType === 'STUDENT' ? '/projects' : home
 
     const boardMatch = route.path.match(/^\/board\/(\d+)$/)
     const projectId = boardMatch ? Number(boardMatch[1]) : null
@@ -123,9 +126,9 @@ function App() {
     const settingsMatch = route.path.match(/^\/projects\/(\d{1,9})\/settings$/)
 
     const wrongType =
-      ((route.path === '/projects' || route.path === '/teaching')
-        && route.path !== home)
-      || (creatingProject && user.accountType !== 'STUDENT')
+      (user.accountType === 'STUDENT' && route.path === '/teaching')
+      || (user.accountType !== 'STUDENT' &&
+        (route.path === '/dashboard' || route.path === '/projects' || creatingProject))
 
     if (
       route.path === '/'
@@ -137,6 +140,22 @@ function App() {
       content = (
         <>
           <AuthHeader />
+          {user.accountType === 'STUDENT' && (route.path === '/dashboard' || route.path === '/projects') && (
+            <nav className="overview-nav" aria-label="Hlavní navigace">
+              {[
+                { path: '/dashboard', label: 'Přehled' },
+                { path: '/projects', label: 'Moje projekty' },
+              ].map(item => (
+                <a key={item.path} href={item.path}
+                  aria-current={route.path === item.path ? 'page' : undefined}
+                  onClick={event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+                    event.preventDefault()
+                    if (route.path !== item.path) navigate(item.path)
+                  }}>{item.label}</a>
+              ))}
+            </nav>
+          )}
 
           {wrongType ? (
             <section>
@@ -154,7 +173,7 @@ function App() {
             </section>
           ) : creatingProject ? (
             <CreateProjectPage
-              onBack={() => navigate(home)}
+              onBack={() => navigate(projectHome)}
               onCreated={(id) => navigate(`/board/${id}`)}
             />
           ) : settingsMatch ? (
@@ -162,7 +181,7 @@ function App() {
               key={settingsMatch[1]}
               projectId={Number(settingsMatch[1])}
               currentUserId={user.id}
-              home={{ path: home, label: homeLabel }}
+              home={{ path: projectHome, label: homeLabel }}
               onNavigate={navigate}
             />
           ) : projectId !== null
@@ -170,16 +189,23 @@ function App() {
             && projectId > 0 ? (
             <KanbanBoard
               projectId={projectId}
-              home={{ path: home, label: homeLabel }}
+              home={{ path: projectHome, label: homeLabel }}
               onNavigate={navigate}
             />
+          ) : route.path === '/dashboard' && user.accountType === 'STUDENT' ? (
+            <OverviewDashboard
+              key={user.id}
+              onCreateProject={() => navigate('/projects/new')}
+              onProjects={() => navigate('/projects')}
+              onOpenProject={(id) => navigate(`/board/${id}`)}
+            />
+          ) : route.path === '/projects' && user.accountType === 'STUDENT' ? (
+            <Dashboard
+              key={user.id}
+              onCreateProject={() => navigate('/projects/new')}
+              onOpenProject={(id) => navigate(`/board/${id}`)}
+            />
           ) : route.path === home ? (
-            user.accountType === 'STUDENT' ? (
-              <Dashboard
-                onCreateProject={() => navigate('/projects/new')}
-                onOpenProject={(id) => navigate(`/board/${id}`)}
-              />
-            ) : (
               <section>
                 <h2>Přehled vyučujícího</h2>
                 <p role="status">
@@ -187,7 +213,6 @@ function App() {
                   budou zpřístupněny, se zobrazí zde.
                 </p>
               </section>
-            )
           ) : (
             <section>
               <h2>Stránka nebyla nalezena</h2>

@@ -90,7 +90,7 @@ for (const type of ['STUDENT', 'TEACHER'] as const) {
     await expect(page.getByLabel('E-mail', { exact: true })).toHaveValue(email)
     await page.getByLabel('Heslo', { exact: true }).fill(password)
     await page.getByRole('button', { name: 'Přihlásit se', exact: true }).tap()
-    await expect(page).toHaveURL(type === 'STUDENT' ? '/projects' : '/teaching')
+    await expect(page).toHaveURL(type === 'STUDENT' ? '/dashboard' : '/teaching')
 
     for (const viewport of [{ width: 768, height: 1024 }, { width: 1024, height: 768 }]) {
       await page.setViewportSize(viewport)
