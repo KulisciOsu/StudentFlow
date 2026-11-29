@@ -135,12 +135,12 @@ public class DashboardControllerTests
 
                 INSERT INTO task
                     (project_id, column_id, position,
-                     title, assignee_id)
+                     title, assignee_id, due_date)
                 VALUES
                     (first_project, first_column, 0,
-                     'Úkol Jana', first_user),
+                     'Úkol Jana', first_user, DATE '2026-12-31'),
                     (second_project, second_column, 0,
-                     'Úkol Evy', second_user);
+                     'Úkol Evy', second_user, NULL);
             END $$;
             """);
 
@@ -186,6 +186,7 @@ public class DashboardControllerTests
         Assert.Equal(
             "15. 01. 2027",
             projects[0].GetProperty("milestone").GetString());
+        Assert.Equal("2027-01-15", projects[0].GetProperty("dueDate").GetString());
 
         // Jan vidí seznam členů svého projektu.
         var members = projects[0].GetProperty("members");
@@ -204,6 +205,8 @@ public class DashboardControllerTests
         Assert.Equal(
             "Projekt Jana",
             tasks[0].GetProperty("project").GetString());
+        Assert.Equal("2026-12-31", tasks[0].GetProperty("dueDate").GetString());
+        Assert.Equal("31. 12.", tasks[0].GetProperty("deadline").GetString());
 
         // Úkol nese ID svého projektu, aby šel z dashboardu otevřít na nástěnce.
         Assert.Equal(
@@ -265,13 +268,17 @@ public class DashboardControllerTests
                 VALUES
                     (current_project, todo_column, 0,
                      'Otevřený úkol', v_user_id,
-                     CURRENT_DATE + 7),
+                     (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date + 7),
                     (current_project, todo_column, 1,
                      'Zpožděný úkol', v_user_id,
-                     CURRENT_DATE - 1),
+                     (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 1),
                     (current_project, done_column, 0,
                      'Dokončený úkol', v_user_id,
-                     CURRENT_DATE - 5);
+                     (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 5),
+                    (current_project, todo_column, 2,
+                     'Úkol bez termínu', v_user_id, NULL),
+                    (current_project, done_column, 1,
+                     'Dokončený úkol bez termínu', v_user_id, NULL);
             END $$;
             """);
 
@@ -294,12 +301,12 @@ public class DashboardControllerTests
         var project = json.GetProperty("projects")[0];
         var tasks = json.GetProperty("tasks");
 
-        Assert.Equal(3, project.GetProperty("total").GetInt32());
-        Assert.Equal(1, project.GetProperty("completed").GetInt32());
-        Assert.Equal(2, project.GetProperty("openTasks").GetInt32());
+        Assert.Equal(5, project.GetProperty("total").GetInt32());
+        Assert.Equal(2, project.GetProperty("completed").GetInt32());
+        Assert.Equal(3, project.GetProperty("openTasks").GetInt32());
         Assert.Equal(1, project.GetProperty("overdueTasks").GetInt32());
 
-        Assert.Equal(3, tasks.GetArrayLength());
+        Assert.Equal(5, tasks.GetArrayLength());
 
         var overdueTask = tasks.EnumerateArray()
             .Single(t => t.GetProperty("name").GetString()
@@ -312,8 +319,29 @@ public class DashboardControllerTests
             .Single(t => t.GetProperty("name").GetString()
                 == "Dokončený úkol");
 
+        // Dokončený úkol s uplynulým termínem není zpožděný.
+        Assert.Equal(JsonValueKind.String, completedTask.GetProperty("dueDate").ValueKind);
         Assert.True(completedTask.GetProperty("completed").GetBoolean());
         Assert.False(completedTask.GetProperty("overdue").GetBoolean());
+
+        // Otevřený úkol bez termínu nesmí být označen jako zpožděný.
+        var undatedTask = tasks.EnumerateArray()
+            .Single(t => t.GetProperty("name").GetString()
+                == "Úkol bez termínu");
+
+        Assert.Equal(JsonValueKind.Null, undatedTask.GetProperty("dueDate").ValueKind);
+        Assert.Equal(string.Empty, undatedTask.GetProperty("deadline").GetString());
+        Assert.False(undatedTask.GetProperty("completed").GetBoolean());
+        Assert.False(undatedTask.GetProperty("overdue").GetBoolean());
+
+        // Také dokončený úkol bez termínu musí zůstat platným záznamem.
+        var completedUndatedTask = tasks.EnumerateArray()
+            .Single(t => t.GetProperty("name").GetString()
+                == "Dokončený úkol bez termínu");
+
+        Assert.Equal(JsonValueKind.Null, completedUndatedTask.GetProperty("dueDate").ValueKind);
+        Assert.True(completedUndatedTask.GetProperty("completed").GetBoolean());
+        Assert.False(completedUndatedTask.GetProperty("overdue").GetBoolean());
     }
 
     /// <summary>
@@ -382,11 +410,11 @@ public class DashboardControllerTests
                      title, assignee_id, due_date)
                 VALUES
                     (v_project_id, v_todo_id, 0,
-                     'Janův úkol', v_jan_id, CURRENT_DATE + 5),
+                     'Janův úkol', v_jan_id, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date + 5),
                     (v_project_id, v_todo_id, 1,
-                     'Evin zpožděný úkol', v_eva_id, CURRENT_DATE - 2),
+                     'Evin zpožděný úkol', v_eva_id, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 2),
                     (v_project_id, v_done_id, 0,
-                     'Evin dokončený úkol', v_eva_id, CURRENT_DATE - 3);
+                     'Evin dokončený úkol', v_eva_id, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 3);
             END $$;
             """);
 
@@ -500,9 +528,9 @@ public class DashboardControllerTests
                      title, assignee_id, due_date)
                 VALUES
                     (v_active_project, v_todo_column, 0,
-                     'Aktivní úkol', v_user_id, CURRENT_DATE - 1),
+                     'Aktivní úkol', v_user_id, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 1),
                     (v_active_project, v_done_column, 0,
-                     'Hotový úkol', v_user_id, CURRENT_DATE - 2);
+                     'Hotový úkol', v_user_id, (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date - 2);
             END $$;
             """);
 
@@ -532,6 +560,7 @@ public class DashboardControllerTests
             .Single(p => p.GetProperty("name").GetString()
                 == "Prázdný projekt");
 
+        Assert.Equal(JsonValueKind.Null, emptyProject.GetProperty("dueDate").ValueKind);
         Assert.Equal(0, emptyProject.GetProperty("total").GetInt32());
         Assert.Equal(0, emptyProject.GetProperty("completed").GetInt32());
         Assert.Equal(0, emptyProject.GetProperty("openTasks").GetInt32());

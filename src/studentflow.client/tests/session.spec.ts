@@ -22,7 +22,7 @@ async function signIn(page: Page, email: string) {
   await expect(page.getByRole('button', { name: 'Odhlásit se', exact: true })).toBeVisible()
 }
 
-for (const [type, home] of [['STUDENT', '/projects'], ['TEACHER', '/teaching']] as const) {
+for (const [type, home] of [['STUDENT', '/dashboard'], ['TEACHER', '/teaching']] as const) {
   test(`login ${type}, obnova identity a odmítnutí opačného pohledu`, async ({ page, request }) => {
     const email = await createAccount(request, type)
     await fillLogin(page, email)

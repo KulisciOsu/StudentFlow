@@ -52,6 +52,7 @@ public sealed class DashboardController(
                 OpenTasks = p.OpenTasks,
                 OverdueTasks = p.OverdueTasks,
                 Milestone = p.Milestone,
+                DueDate = p.DueDate,
                 Members = p.Members
             }).ToList(),
 
@@ -62,6 +63,7 @@ public sealed class DashboardController(
                 Name = t.Name,
                 Project = t.Project,
                 Deadline = t.Deadline,
+                DueDate = t.DueDate,
                 Priority = t.Priority,
                 Status = t.Status,
                 Overdue = t.Overdue,

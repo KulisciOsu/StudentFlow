@@ -30,6 +30,7 @@ public sealed class PostgresDashboardRepository(
                 END AS Role,
 
                 COALESCE(to_char(p.due_date, 'DD. MM. YYYY'), '') AS Milestone,
+                to_char(p.due_date, 'YYYY-MM-DD') AS DueDate,
 
                 (
                     SELECT COUNT(*)
@@ -69,7 +70,7 @@ public sealed class PostgresDashboardRepository(
                         ON c.column_id = t.column_id
                     WHERE t.project_id = p.project_id
                       AND t.assignee_id = @UserId
-                      AND t.due_date < CURRENT_DATE
+                      AND t.due_date < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date
                       AND c.is_done = FALSE
                 ) AS OverdueTasks
 
@@ -128,6 +129,7 @@ public sealed class PostgresDashboardRepository(
                 t.title AS Name,
                 p.name AS Project,
                 COALESCE(to_char(t.due_date, 'DD. MM.'), '') AS Deadline,
+                to_char(t.due_date, 'YYYY-MM-DD') AS DueDate,
 
                 CASE t.priority
                     WHEN 'high' THEN 'Vysoká'
@@ -137,7 +139,7 @@ public sealed class PostgresDashboardRepository(
                 END AS Priority,
 
                 c.title AS Status,
-                (t.due_date < CURRENT_DATE AND NOT c.is_done) AS Overdue,
+                COALESCE(t.due_date < (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Prague')::date AND NOT c.is_done, FALSE) AS Overdue,
                 c.is_done AS Completed
 
             FROM task t

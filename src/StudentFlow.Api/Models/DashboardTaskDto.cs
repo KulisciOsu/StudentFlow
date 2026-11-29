@@ -21,6 +21,9 @@ public sealed class DashboardTaskDto
     /// <summary>Termín dokončení úkolu.</summary>
     public string Deadline { get; set; } = string.Empty;
 
+    /// <summary>Termín ve formátu ISO yyyy-MM-dd, nebo null bez termínu.</summary>
+    public string? DueDate { get; set; }
+
     /// <summary>Priorita úkolu.</summary>
     public string Priority { get; set; } = string.Empty;
 

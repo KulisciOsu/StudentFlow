@@ -1,3 +1,5 @@
+import { isDateKey } from '../../utils/dates/dateKey'
+
 /**
  * Projekt vrácený API pro hlavní dashboard.
  */
@@ -12,6 +14,8 @@ export type DashboardProject = {
   openTasks: number
   overdueTasks: number
   milestone: string
+  /** Úplné datum ve formátu ISO, nebo null bez termínu. */
+  dueDate: string | null
   members: string[]
 }
 
@@ -24,6 +28,8 @@ export type DashboardTask = {
   name: string
   project: string
   deadline: string
+  /** Úplné datum ve formátu ISO, nebo null bez termínu. */
+  dueDate: string | null
   priority: string
   status: string
   overdue: boolean
@@ -57,6 +63,7 @@ function isDashboardProject(value: unknown): value is DashboardProject {
     typeof value.openTasks === 'number' &&
     typeof value.overdueTasks === 'number' &&
     typeof value.milestone === 'string' &&
+    (value.dueDate === null || isDateKey(value.dueDate)) &&
     Array.isArray(value.members) &&
     value.members.every((member) => typeof member === 'string')
   )
@@ -73,6 +80,7 @@ function isDashboardTask(value: unknown): value is DashboardTask {
     typeof value.name === 'string' &&
     typeof value.project === 'string' &&
     typeof value.deadline === 'string' &&
+    (value.dueDate === null || isDateKey(value.dueDate)) &&
     typeof value.priority === 'string' &&
     typeof value.status === 'string' &&
     typeof value.overdue === 'boolean' &&

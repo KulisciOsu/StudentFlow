@@ -40,8 +40,8 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | FP05 až FP07 Úkoly, přiřazení, termíny | Letní semestr | UC05 |
 | FP08 Kanban nástěnka | Hotovo | UC01 v základním rozsahu |
 | FP09, FP10 Komentáře, přílohy | Letní semestr | UC02, UC03, UC08 |
-| FP11 Přehled práce | Hotovo | Přehled projektů a úkolů přihlášeného člena |
-| FP12 Statistiky | Částečně | Souhrny na přehledu člena. Statistiky jednotlivých členů (UC07) chybí. |
+| FP11 Přehled práce | Hotovo | Úvodní dashboard KAN-148: osobní statistiky, postup projektů, nejbližší termíny, kalendář a původní seznam projektů. |
+| FP12 Statistiky | Částečně | Souhrnné karty, graf stavů osobních úkolů a postup projektů. Podrobné statistiky jednotlivých členů (UC07) chybí. |
 | FP13 až FP15 Vyučující, milníky, oznámení | Letní semestr | UC09, UC10, UC11 |
 | NP01, NP02 Rychlost a plynulost | Ověřeno | E2E testy s limity 2 s a 0,5 s |
 | NP03 Bezpečnost | Částečně | Session, CSRF (včetně založení projektu), hashování a kontrola oprávnění fungují. Zbývá omezení A01. |
@@ -94,6 +94,26 @@ Omezení vycházejí z auditu souladu implementace s dokumentací z 20. 11. 2026
 | A07 | ER model připouštěl účet, který je současně členem i vyučujícím. | Rozpor s pravidlem jednoho typu účtu. | Vyřešeno: ER model upraven na jeden typ účtu. |
 | A08, A09 | Návody popisovaly některé hotové funkce jako nehotové a přehled testů byl zastaralý. | Matoucí pro dalšího vývojáře. | Řeší větev KAN-140 (Marek Szczepanik). |
 | A10 | Solution odkazoval na frontend s chybnou velikostí písmen v cestě. | Na Linuxu se frontend ze solution nenačte. | Řeší větev KAN-140 (Marek Szczepanik). |
+
+## Rozšíření úvodního dashboardu (KAN-148)
+
+Přehled studenta na `/dashboard` zobrazuje souhrny osobních úkolů,
+postup projektů, graf stavů, nadcházející termíny a měsíční kalendář.
+Původní seznam projektů a úkolů zůstává na `/projects`; přehled vyučujícího
+se nemění. Kalendář zahrnuje i minulé projektové termíny, zatímco seznam
+nejbližších projektových termínů zobrazuje nejvýše šest od dnešního dne.
+
+Rozšíření používá existující endpoint `GET /api/dashboard` bez nových
+externích závislostí a SQL migrací. Datum se řídí pásmem Europe/Prague,
+při změně identity se oba studentské přehledy vytvoří znovu.
+
+Rozhraní je popsáno v [API kontraktu](auth/API_CONTRACT.md), rozsah Jira
+úkolů a známé omezení v [plánu projektu](PLAN_PROJEKTU.md#úvodní-dashboard-kan-148).
+Automatizované testy pokrývají termíny, statistiky, kalendář, navigaci a
+izolaci dat. Výsledky ověření jsou dostupné v GitHub Actions u příslušného PR.
+
+Starší omezení přístupu vyučujícího (A01) ani plná správa úkolů a milníků
+nejsou součástí tohoto rozšíření.
 
 ## Spuštění a testy
 
