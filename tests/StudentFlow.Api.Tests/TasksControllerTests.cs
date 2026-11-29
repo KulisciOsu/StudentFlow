@@ -10,6 +10,246 @@ namespace StudentFlow.Api.Tests;
 public class TasksControllerTests
 {
     /// <summary>
+    /// Ověří, že vedoucí může vytvořit úkol pro člena svého projektu.
+    /// </summary>
+    [Fact]
+    public async Task Create_Leader_CreatesTaskForTeamMember()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Leader
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "Nový testovací úkol",
+            Description = "Popis nového úkolu",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 1,
+            Priority = "medium",
+            DueDate = new DateOnly(2026, 12, 1),
+        };
+
+        var result = await controller.Create(1, request);
+        var created = Assert.IsType<ObjectResult>(result);
+
+        Assert.Equal(201, created.StatusCode);
+
+        var tasks = await repository.GetTasksAsync(1);
+        var task = Assert.Single(
+            tasks,
+            item => item.Title == "Nový testovací úkol"
+        );
+
+        Assert.Equal(1, task.ColumnId);
+        Assert.Equal(TestUsers.Member, task.AssigneeId);
+        Assert.Equal("medium", task.Priority);
+        Assert.Equal(new DateOnly(2026, 12, 1), task.DueDate);
+    }
+
+    /// <summary>
+    /// Člen může vytvořit úkol pro sebe, ale ne pro jiného člena týmu.
+    /// </summary>
+    [Fact]
+    public async Task Create_Member_CanAssignOnlySelf()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Member
+        );
+
+        var ownRequest = new CreateTaskRequestDto
+        {
+            Title = "Můj nový úkol",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 1,
+            Priority = "medium",
+        };
+
+        var ownResult = await controller.Create(1, ownRequest);
+        var created = Assert.IsType<ObjectResult>(ownResult);
+
+        Assert.Equal(201, created.StatusCode);
+
+        var foreignRequest = new CreateTaskRequestDto
+        {
+            Title = "Cizí nový úkol",
+            AssigneeId = TestUsers.Leader.ToString(),
+            ColumnId = 1,
+            Priority = "high",
+        };
+
+        var foreignResult = await controller.Create(1, foreignRequest);
+
+        Assert.IsType<ForbidResult>(foreignResult);
+
+        var tasks = await repository.GetTasksAsync(1);
+
+        Assert.Contains(tasks, task => task.Title == "Můj nový úkol");
+        Assert.DoesNotContain(tasks, task => task.Title == "Cizí nový úkol");
+    }
+
+    /// <summary>
+    /// Vyučující nesmí vytvářet úkoly.
+    /// </summary>
+    [Fact]
+    public async Task Create_Teacher_ReturnsForbidden()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Teacher
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "Nepovolený úkol",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 1,
+            Priority = "medium",
+        };
+
+        var result = await controller.Create(1, request);
+
+        Assert.IsType<ForbidResult>(result);
+
+        var tasks = await repository.GetTasksAsync(1);
+
+        Assert.DoesNotContain(
+            tasks,
+            task => task.Title == "Nepovolený úkol"
+        );
+    }
+
+    /// <summary>
+    /// API odmítne úkol s názvem tvořeným pouze mezerami.
+    /// </summary>
+    [Fact]
+    public async Task Create_WhitespaceTitle_ReturnsBadRequest()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Leader
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "   ",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 1,
+            Priority = "medium",
+        };
+
+        var result = await controller.Create(1, request);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var tasks = await repository.GetTasksAsync(1);
+
+        Assert.DoesNotContain(
+            tasks,
+            task => task.Title == "   "
+        );
+    }
+
+    /// <summary>
+    /// API odmítne přiřazení úkolu uživateli mimo projekt.
+    /// </summary>
+    [Fact]
+    public async Task Create_AssigneeOutsideProject_ReturnsBadRequest()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Leader
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "Úkol pro cizího uživatele",
+            AssigneeId = TestUsers.Outsider.ToString(),
+            ColumnId = 1,
+            Priority = "medium",
+        };
+
+        var result = await controller.Create(1, request);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var tasks = await repository.GetTasksAsync(1);
+
+        Assert.DoesNotContain(
+            tasks,
+            task => task.Title == "Úkol pro cizího uživatele"
+        );
+    }
+
+    /// <summary>
+    /// API odmítne vytvoření úkolu ve sloupci jiného projektu.
+    /// </summary>
+    [Fact]
+    public async Task Create_ColumnFromOtherProject_ReturnsBadRequest()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Leader
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "Úkol v cizím sloupci",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 5,
+            Priority = "medium",
+        };
+
+        var result = await controller.Create(1, request);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var tasks = await repository.GetTasksAsync(1);
+        Assert.DoesNotContain(
+            tasks,
+            task => task.Title == "Úkol v cizím sloupci"
+        );
+    }
+
+    /// <summary>
+    /// API odmítne neplatnou prioritu úkolu.
+    /// </summary>
+    [Fact]
+    public async Task Create_InvalidPriority_ReturnsBadRequest()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Leader
+        );
+
+        var request = new CreateTaskRequestDto
+        {
+            Title = "Úkol s neplatnou prioritou",
+            AssigneeId = TestUsers.Member.ToString(),
+            ColumnId = 1,
+            Priority = "urgent",
+        };
+
+        var result = await controller.Create(1, request);
+
+        Assert.IsType<BadRequestObjectResult>(result);
+
+        var tasks = await repository.GetTasksAsync(1);
+        Assert.DoesNotContain(
+            tasks,
+            task => task.Title == "Úkol s neplatnou prioritou"
+        );
+    }
+
+    /// <summary>
     /// Ověří, že se vrátí jen úkoly daného projektu.
     /// </summary>
     [Fact]

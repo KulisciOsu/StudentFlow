@@ -103,6 +103,38 @@ public class FakeKanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public Task<int> CreateTaskAsync(CreateTaskData data)
+    {
+        lock (_lock)
+        {
+            var id = _tasks.Max(task => task.Id) + 1;
+
+            var position = _tasks
+                .Where(task => task.ColumnId == data.ColumnId)
+                .Select(task => task.Position)
+                .DefaultIfEmpty(-1)
+                .Max() + 1;
+
+            var task = new KanbanBoardTaskDto
+            {
+                Id = id,
+                ProjectId = data.ProjectId,
+                ColumnId = data.ColumnId,
+                Position = position,
+                Title = data.Title,
+                Priority = data.Priority,
+                Assignee = data.AssigneeId.ToString(),
+                AssigneeId = data.AssigneeId,
+                DueDate = data.DueDate,
+            };
+
+            _tasks.Add(task);
+
+            return Task.FromResult(id);
+        }
+    }
+
+    /// <inheritdoc />
     public Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         if (_members.TryGetValue((projectId, userId), out var isLeader))

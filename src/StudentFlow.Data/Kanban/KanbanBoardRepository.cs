@@ -143,6 +143,74 @@ public class KanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public async Task<int> CreateTaskAsync(CreateTaskData data)
+    {
+        const string lockColumnSql = """
+            SELECT column_id
+            FROM board_column
+            WHERE column_id = @ColumnId
+            AND project_id = @ProjectId
+            FOR UPDATE
+            """;
+
+        const string insertSql = """
+            INSERT INTO task (
+                project_id,
+                column_id,
+                position,
+                title,
+                description,
+                priority,
+                assignee_id,
+                due_date
+            )
+            VALUES (
+                @ProjectId,
+                @ColumnId,
+                (
+                    SELECT COALESCE(MAX(position), -1) + 1
+                    FROM task
+                    WHERE column_id = @ColumnId
+                ),
+                @Title,
+                @Description,
+                @Priority,
+                @AssigneeId,
+                @DueDate
+            )
+            RETURNING task_id
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        // Zamkne cílový sloupec, aby se souběžně vytvářené
+        // úkoly nepokoušely získat stejnou pozici.
+        var columnId = await connection.QuerySingleOrDefaultAsync<int?>(
+            lockColumnSql,
+            new { data.ColumnId, data.ProjectId },
+            transaction
+        );
+
+        if (columnId is null)
+        {
+            throw new InvalidOperationException(
+                "Cílový sloupec neexistuje v daném projektu."
+            );
+        }
+
+        var taskId = await connection.QuerySingleAsync<int>(
+            insertSql,
+            data,
+            transaction
+        );
+
+        await transaction.CommitAsync();
+
+        return taskId;
+    }
+
+    /// <inheritdoc />
     public async Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         const string sql = """

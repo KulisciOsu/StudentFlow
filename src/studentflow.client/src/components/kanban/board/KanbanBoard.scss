@@ -1,8 +1,25 @@
 .kanban-board {
   display: flex;
   flex: 1;
+  flex-direction: row;
+  min-width: 0;
+  border: 1px solid #dce3ed;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.kanban-board__content {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
+  padding: 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .kanban-board {
+    flex-direction: column;
+  }
 }
 
 .kanban-columns {

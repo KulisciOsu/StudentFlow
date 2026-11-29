@@ -41,6 +41,13 @@ public interface IKanbanBoardRepository
     Task<KanbanBoardTaskDto?> GetTaskAsync(int taskId);
 
     /// <summary>
+    /// Vytvoří nový úkol v projektu a vrátí jeho ID.
+    /// </summary>
+    /// <param name="data">Údaje nového úkolu.</param>
+    /// <returns>Identifikátor vytvořeného úkolu.</returns>
+    Task<int> CreateTaskAsync(CreateTaskData data);
+
+    /// <summary>
     /// Vrátí členství uživatele v projektu.
     /// </summary>
     /// <param name="projectId">Identifikátor projektu.</param>

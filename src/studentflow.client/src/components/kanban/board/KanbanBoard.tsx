@@ -28,6 +28,7 @@ import { KanbanColumn } from '../column/KanbanColumn'
 import { MoveErrorToast } from '../feedback/MoveErrorToast'
 import { BoardFilters } from '../filters/BoardFilters'
 import { BoardHeader } from '../header/BoardHeader'
+import { ProjectSidebar } from '../sidebar/ProjectSidebar'
 import type { HomeLink, NavigateTo } from '../../../models/navigation/NavigationTypes'
 import { MobileBoard } from '../mobile/MobileBoard'
 import { TaskCardContent } from '../task/TaskCardContent'
@@ -62,6 +63,8 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
   const { project, status: projectStatus } = useKanbanProject(projectId)
   const { columns, status: columnsStatus } = useKanbanColumns(projectId)
 
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0)
+
   const {
     tasks,
     status: tasksStatus,
@@ -69,7 +72,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
     moveTask,
     retryMove,
     dismissMoveError,
-  } = useKanbanTasks(projectId)
+  } = useKanbanTasks(projectId, tasksRefreshKey)
 
   const [filters, setFilters] = useState<TaskFilters>(emptyTaskFilters)
   const isMobile = useIsMobile()
@@ -239,7 +242,24 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
       className="kanban-board"
       aria-labelledby="kanban-board-title"
     >
-      <BoardHeader project={project} home={home} onNavigate={onNavigate} />
+      <ProjectSidebar
+      projectId={projectId}
+      projectName={project.name}
+      teamName={project.teamName}
+      isLeader={project.isLeader}
+      home={home}
+      onNavigate={onNavigate}
+      activePage="board"
+    />
+
+    <div className="kanban-board__content">
+      <BoardHeader
+        project={project}
+        home={home}
+        onNavigate={onNavigate}
+        columns={columns}
+        onTaskCreated={() => setTasksRefreshKey((current) => current + 1)}
+      />
       <BoardFilters
         filters={filters}
         assignees={assignees}
@@ -337,6 +357,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
           onDismiss={dismissMoveError}
         />
       )}
+    </div>  
     </section>
   )
 }

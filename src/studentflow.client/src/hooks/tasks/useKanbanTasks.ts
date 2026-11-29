@@ -10,7 +10,10 @@ import { moveTask as moveTaskInBoard } from '../../utils/tasks/moveTask'
 /**
  * Spravuje načítání úkolů nástěnky.
  */
-export function useKanbanTasks(projectId: number): KanbanTasksResult {
+export function useKanbanTasks(
+  projectId: number,
+  refreshKey = 0,
+): KanbanTasksResult {
   const [state, setState] = useState<KanbanTasksState>({
     tasks: [],
     status: 'loading',
@@ -49,7 +52,7 @@ export function useKanbanTasks(projectId: number): KanbanTasksResult {
       window.clearTimeout(timeoutId)
       controller.abort()
     }
-  }, [projectId])
+  }, [projectId, refreshKey])
 
   /**
    * Přesune úkol a uloží změnu. Při chybě vrátí úkol na původní místo.
