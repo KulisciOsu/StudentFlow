@@ -31,6 +31,11 @@ public class KanbanBoardTaskDto
     public required string Title { get; init; }
 
     /// <summary>
+    /// Popis úkolu, pokud je vyplněný.
+    /// </summary>
+    public string? Description { get; init; }
+
+    /// <summary>
     /// Priorita: low, medium, high, nebo null.
     /// </summary>
     public string? Priority { get; init; }

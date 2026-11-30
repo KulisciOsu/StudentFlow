@@ -9,7 +9,7 @@ import './TaskCard.scss'
 /// <summary>
 /// Zobrazuje kartu úkolu.
 /// </summary>
-export function TaskCard({ task, isDone }: TaskCardProps) {
+export function TaskCard({ task, isDone, onOpen }: TaskCardProps) {
   const {
     listeners, setNodeRef,
     transform, transition, isDragging,
@@ -31,6 +31,18 @@ export function TaskCard({ task, isDone }: TaskCardProps) {
       className={classNames.join(' ')}
       style={{ transform: isDragging ? undefined : CSS.Transform.toString(transform), transition }}
       {...listeners}
+      role="button"
+      tabIndex={0}
+      aria-label={`Zobrazit detail úkolu: ${task.title}`}
+      onClick={() => {
+        if (!isDragging) onOpen?.(task.id)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onOpen?.(task.id)
+        }
+      }}
     >
       <TaskCardContent task={task} isDone={isDone} />
     </article>

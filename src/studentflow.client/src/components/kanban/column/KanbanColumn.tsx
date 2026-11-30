@@ -7,7 +7,7 @@ import './KanbanColumn.scss'
 /// <summary>
 /// Zobrazuje sloupec nástěnky.
 /// </summary>
-export function KanbanColumn({ column, tasks }: KanbanColumnProps) {
+export function KanbanColumn({ column, tasks, onTaskOpen }: KanbanColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `column-${column.id}` })
 
   return (
@@ -29,7 +29,11 @@ export function KanbanColumn({ column, tasks }: KanbanColumnProps) {
         <ul className="kanban-column-tasks">
           {tasks.map((task) => (
             <li key={task.id}>
-              <TaskCard task={task} isDone={column.isDone} />
+              <TaskCard
+                task={task}
+                isDone={column.isDone}
+                onOpen={onTaskOpen}
+              />
             </li>
           ))}
         </ul>

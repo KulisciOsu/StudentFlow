@@ -18,6 +18,11 @@ export interface Task {
   title: string
 
   /// <summary>
+  /// Popis úkolu, pokud je vyplněný.
+  /// </summary>
+  description?: string | null
+
+  /// <summary>
   /// Identifikátor sloupce.
   /// </summary>
   columnId: number

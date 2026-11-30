@@ -33,6 +33,7 @@ import type { HomeLink, NavigateTo } from '../../../models/navigation/Navigation
 import { MobileBoard } from '../mobile/MobileBoard'
 import { TaskCardContent } from '../task/TaskCardContent'
 import './KanbanBoard.scss'
+import { TaskDetail } from '../detail/TaskDetail'
 
 type KanbanBoardProps = {
   projectId: number
@@ -77,6 +78,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
   const [filters, setFilters] = useState<TaskFilters>(emptyTaskFilters)
   const isMobile = useIsMobile()
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null)
   const [previewTasks, setPreviewTasks] = useState<Task[] | null>(null)
 
   const displayedTasks = previewTasks ?? tasks
@@ -84,6 +86,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
     filterTasks(displayedTasks, filters).map((task) => task.id),
   )
   const activeTask = displayedTasks.find((task) => task.id === activeTaskId)
+  const selectedTask = tasks.find((task) => task.id === selectedTaskId)
 
   const assignees = [
     ...new Set(tasks.map((task) => task.assignee)),
@@ -312,6 +315,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
                   .sort(
                     (first, second) => first.position - second.position,
                   )}
+                onTaskOpen={setSelectedTaskId}  
               />
             ))}
           </div>
@@ -343,6 +347,14 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
             )}
           </DragOverlay>
         </DndContext>
+      )}
+
+      {selectedTask && (
+        <TaskDetail
+          task={selectedTask}
+          columns={columns}
+          onClose={() => setSelectedTaskId(null)}
+        />
       )}
 
       {moveError && (

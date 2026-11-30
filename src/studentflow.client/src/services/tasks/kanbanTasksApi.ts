@@ -12,6 +12,9 @@ function isTask(value: unknown): value is Task {
     && Number.isInteger(value.id)
     && 'title' in value
     && typeof value.title === 'string'
+    && (!('description' in value)
+      || value.description === null
+      || typeof value.description === 'string')
     && 'columnId' in value
     && typeof value.columnId === 'number'
     && Number.isInteger(value.columnId)

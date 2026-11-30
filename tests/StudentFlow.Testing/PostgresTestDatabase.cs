@@ -66,6 +66,7 @@ public sealed class PostgresTestDatabase : IAsyncDisposable
                     await database.ApplyMigrationAsync("V004__kanban_board.sql");
                     await database.ApplyMigrationAsync("V006__dashboard_membership.sql");
                     await database.ApplyMigrationAsync("V007__project_description.sql");
+                    await database.ApplyMigrationAsync("V20261129_2100__task_description.sql");
                 }
             }
 

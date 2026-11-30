@@ -16,6 +16,7 @@ public class KanbanBoardRepository : IKanbanBoardRepository
                task.column_id AS ColumnId,
                task.position AS Position,
                task.title AS Title,
+               task.description AS Description,
                task.priority AS Priority,
                COALESCE(app_user.first_name || ' ' || app_user.last_name, app_user.display_name) AS Assignee,
                task.assignee_id AS AssigneeId,
@@ -290,6 +291,7 @@ public class KanbanBoardRepository : IKanbanBoardRepository
             ColumnId = row.ColumnId,
             Position = row.Position,
             Title = row.Title,
+            Description = row.Description,
             Priority = row.Priority,
             Assignee = row.Assignee,
             AssigneeId = row.AssigneeId,
@@ -341,6 +343,8 @@ public class KanbanBoardRepository : IKanbanBoardRepository
         public int Position { get; set; }
 
         public string Title { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
 
         public string? Priority { get; set; }
 

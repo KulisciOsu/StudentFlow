@@ -135,6 +135,7 @@ public class KanbanBoardRepositoryTests
             await database.ApplyMigrationAsync("V007__project_description.sql");
             await database.ApplyMigrationAsync("V006__dashboard_membership.sql");
             await database.ApplyMigrationAsync("V20261110_1832__seed_kanban_demo_members.sql");
+            await database.ApplyMigrationAsync("V20261129_2100__task_description.sql");
 
             return database;
         }
