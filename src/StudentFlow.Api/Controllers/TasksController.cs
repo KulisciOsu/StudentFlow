@@ -149,6 +149,101 @@ public class TasksController : ControllerBase
     }
 
     /// <summary>
+    /// Aktualizuje údaje existujícího úkolu.
+    /// </summary>
+    [HttpPut("{taskId:int}")]
+    [ServiceFilter(typeof(CsrfValidationFilter))]
+    public async Task<IActionResult> Update(
+        int projectId,
+        int taskId,
+        UpdateTaskRequestDto request)
+    {
+        var project = await _repository.GetProjectAsync(projectId);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        var role = await BoardAccess.GetRoleAsync(_repository, User, projectId);
+
+        if (role != ProjectRoleEnum.Leader && role != ProjectRoleEnum.Member)
+        {
+            return Forbid();
+        }
+
+        var task = await _repository.GetTaskAsync(taskId);
+
+        if (task is null || task.ProjectId != projectId)
+        {
+            return NotFound();
+        }
+
+        var currentUserId = BoardAccess.GetUserId(User);
+
+        if (role == ProjectRoleEnum.Member && task.AssigneeId != currentUserId)
+        {
+            return Forbid();
+        }
+
+        var title = request.Title?.Trim();
+
+        if (string.IsNullOrWhiteSpace(title) || title.Length > 200)
+        {
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Název úkolu musí obsahovat 1 až 200 znaků."
+            ));
+        }
+
+        if (request.Priority is not null
+            && request.Priority is not ("low" or "medium" or "high"))
+        {
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Neplatná priorita úkolu."
+            ));
+        }
+
+        if (!long.TryParse(request.AssigneeId, out var assigneeId)
+            || assigneeId <= 0)
+        {
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Neplatný identifikátor řešitele."
+            ));
+        }
+
+        if (role == ProjectRoleEnum.Member && assigneeId != currentUserId)
+        {
+            return Forbid();
+        }
+
+        var membership = await _repository.GetMembershipAsync(projectId, assigneeId);
+
+        if (membership is null)
+        {
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Řešitel není členem projektu."
+            ));
+        }
+
+        var updated = await _repository.UpdateTaskAsync(new UpdateTaskData
+        {
+            TaskId = taskId,
+            ProjectId = projectId,
+            Title = title,
+            Description = request.Description,
+            AssigneeId = assigneeId,
+            Priority = request.Priority,
+            DueDate = request.DueDate,
+        });
+
+        return updated ? NoContent() : NotFound();
+    }
+
+    /// <summary>
     /// Přesune úkol do sloupce na danou pozici a uloží změnu.
     /// </summary>
     /// <param name="projectId">Identifikátor projektu.</param>

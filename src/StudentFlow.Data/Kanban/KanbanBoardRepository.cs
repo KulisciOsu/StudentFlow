@@ -212,6 +212,26 @@ public class KanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public async Task<bool> UpdateTaskAsync(UpdateTaskData data)
+    {
+        const string sql = """
+            UPDATE task
+            SET title = @Title,
+                description = @Description,
+                assignee_id = @AssigneeId,
+                priority = @Priority,
+                due_date = @DueDate
+            WHERE task_id = @TaskId
+              AND project_id = @ProjectId
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        var affectedRows = await connection.ExecuteAsync(sql, data);
+
+        return affectedRows == 1;
+    }
+    
+    /// <inheritdoc />
     public async Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         const string sql = """

@@ -48,6 +48,13 @@ public interface IKanbanBoardRepository
     Task<int> CreateTaskAsync(CreateTaskData data);
 
     /// <summary>
+    /// Aktualizuje údaje existujícího úkolu.
+    /// </summary>
+    /// <param name="data">Nové údaje úkolu.</param>
+    /// <returns>True, pokud byl úkol nalezen a aktualizován.</returns>
+    Task<bool> UpdateTaskAsync(UpdateTaskData data);
+
+    /// <summary>
     /// Vrátí členství uživatele v projektu.
     /// </summary>
     /// <param name="projectId">Identifikátor projektu.</param>

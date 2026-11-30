@@ -43,6 +43,11 @@ export interface Task {
   assignee: string
 
   /// <summary>
+  /// ID řešitele pro úpravu úkolu.
+  /// </summary>
+  assigneeId?: number
+
+  /// <summary>
   /// Termín ve formátu RRRR-MM-DD, pokud je stanoven.
   /// </summary>
   dueDate: string | null

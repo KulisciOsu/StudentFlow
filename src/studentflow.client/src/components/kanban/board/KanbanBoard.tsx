@@ -353,7 +353,10 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
         <TaskDetail
           task={selectedTask}
           columns={columns}
+          projectId={projectId}
+          isLeader={project.isLeader}
           onClose={() => setSelectedTaskId(null)}
+          onTaskUpdated={() => setTasksRefreshKey((current) => current + 1)}
         />
       )}
 

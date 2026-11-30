@@ -10,6 +10,55 @@ namespace StudentFlow.Api.Tests;
 public class TasksControllerTests
 {
     /// <summary>
+    /// Člen může upravit vlastní úkol, ale nesmí upravit cizí.
+    /// </summary>
+    [Fact]
+    public async Task Update_Member_CanEditOnlyOwnTask()
+    {
+        var repository = new FakeKanbanBoardRepository();
+        var controller = TestUsers.SignIn(
+            new TasksController(repository),
+            TestUsers.Member
+        );
+
+        // Úkol 4 patří členovi s ID 2.
+        var ownRequest = new UpdateTaskRequestDto
+        {
+            Title = "Upravený název úkolu",
+            Description = "Nový popis",
+            AssigneeId = TestUsers.Member.ToString(),
+            Priority = "high",
+            DueDate = new DateOnly(2026, 12, 15),
+        };
+
+        var ownResult = await controller.Update(1, 4, ownRequest);
+        var updatedTask = await repository.GetTaskAsync(4);
+
+        Assert.IsType<NoContentResult>(ownResult);
+        Assert.NotNull(updatedTask);
+        Assert.Equal("Upravený název úkolu", updatedTask.Title);
+        Assert.Equal("Nový popis", updatedTask.Description);
+        Assert.Equal("high", updatedTask.Priority);
+        Assert.Equal(new DateOnly(2026, 12, 15), updatedTask.DueDate);
+
+        // Úkol 2 patří jinému členovi.
+        var foreignRequest = new UpdateTaskRequestDto
+        {
+            Title = "Nepovolená úprava",
+            AssigneeId = TestUsers.Member.ToString(),
+            Priority = "medium",
+        };
+
+        var foreignResult = await controller.Update(1, 2, foreignRequest);
+
+        Assert.IsType<ForbidResult>(foreignResult);
+        Assert.NotEqual(
+            "Nepovolená úprava",
+            (await repository.GetTaskAsync(2))!.Title
+        );
+    }
+
+    /// <summary>
     /// Ověří, že vedoucí může vytvořit úkol pro člena svého projektu.
     /// </summary>
     [Fact]

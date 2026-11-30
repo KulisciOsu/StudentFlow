@@ -25,6 +25,10 @@ function isTask(value: unknown): value is Task {
     && 'priority' in value
     && (value.priority === null || ['low', 'medium', 'high'].includes(value.priority as string))
     && 'assignee' in value
+    && (!('assigneeId' in value)
+      || (typeof value.assigneeId === 'number'
+        && Number.isSafeInteger(value.assigneeId)
+        && value.assigneeId > 0))
     && typeof value.assignee === 'string'
     && 'dueDate' in value
     && (value.dueDate === null || typeof value.dueDate === 'string')
