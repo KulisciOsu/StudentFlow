@@ -171,6 +171,50 @@ public class FakeKanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public Task<bool> DeleteTaskAsync(int projectId, int taskId)
+    {
+        lock (_lock)
+        {
+            var task = _tasks.FirstOrDefault(item =>
+                item.Id == taskId && item.ProjectId == projectId);
+
+            if (task is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            _tasks.Remove(task);
+
+            _tasks = _tasks.Select(item =>
+            {
+                if (item.ColumnId != task.ColumnId
+                    || item.Position <= task.Position)
+                {
+                    return item;
+                }
+
+                return new KanbanBoardTaskDto
+                {
+                    Id = item.Id,
+                    ProjectId = item.ProjectId,
+                    ColumnId = item.ColumnId,
+                    Position = item.Position - 1,
+                    Title = item.Title,
+                    Description = item.Description,
+                    Priority = item.Priority,
+                    Assignee = item.Assignee,
+                    AssigneeId = item.AssigneeId,
+                    DueDate = item.DueDate,
+                    IsMine = item.IsMine,
+                    CanMove = item.CanMove,
+                };
+            }).ToList();
+
+            return Task.FromResult(true);
+        }
+    }
+
+    /// <inheritdoc />
     public Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         if (_members.TryGetValue((projectId, userId), out var isLeader))

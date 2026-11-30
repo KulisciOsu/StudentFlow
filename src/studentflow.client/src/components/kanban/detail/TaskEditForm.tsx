@@ -7,6 +7,7 @@ import type { Task, TaskPriority } from '../../../models/tasks/TaskTypes'
 import { getProjectMembers } from '../../../services/projects/projectMembersApi'
 import { updateTask } from '../../../services/tasks/updateTaskApi'
 import '../form/TaskForm.scss'
+import { todayPragueDate } from '../../projects/create/projectDate'
 
 type TaskEditFormProps = {
   projectId: number
@@ -34,6 +35,7 @@ export function TaskEditForm({
   const [description, setDescription] = useState(task.description ?? '')
   const [priority, setPriority] = useState<TaskPriority | null>(task.priority)
   const [dueDate, setDueDate] = useState(task.dueDate ?? '')
+  const [today] = useState(() => todayPragueDate())
   const [assigneeId, setAssigneeId] = useState(
     isLeader ? String(task.assigneeId ?? '') : currentUserId,
   )
@@ -85,6 +87,15 @@ export function TaskEditForm({
 
     if (!trimmedTitle) {
       setSaveError('Vyplň název úkolu.')
+      return
+    }
+
+    if (
+      dueDate &&
+      dueDate < today &&
+      dueDate !== (task.dueDate ?? '')
+    ) {
+      setSaveError('Termín úkolu nesmí být v minulosti.')
       return
     }
 
@@ -183,6 +194,7 @@ export function TaskEditForm({
               id="edit-task-date"
               type="date"
               value={dueDate}
+              min={today}
               onChange={(event) => setDueDate(event.target.value)}
               disabled={isSaving}
             />
@@ -225,12 +237,19 @@ export function TaskEditForm({
           type="button"
           onClick={onCancel}
           disabled={isSaving}
+          className="task-edit__cancel"
         >
           Zrušit
         </button>
 
         <button
+          className="task-edit__save"
           type="submit"
+          formNoValidate={
+          Boolean(dueDate) &&
+          dueDate === (task.dueDate ?? '') &&
+          dueDate < today
+          }
           disabled={
             isSaving
             || membersLoading

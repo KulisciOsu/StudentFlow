@@ -8,6 +8,7 @@ import type { TaskPriority } from '../../../models/tasks/TaskTypes'
 import { getProjectMembers } from '../../../services/projects/projectMembersApi'
 import { createTask } from '../../../services/tasks/createTaskApi'
 import './TaskForm.scss'
+import { todayPragueDate } from '../../projects/create/projectDate'
 
 type TaskFormProps = {
   projectId: number
@@ -49,6 +50,7 @@ export function TaskForm({
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
+  const [today] = useState(() => todayPragueDate())
 
   useEffect(() => {
     const controller = new AbortController()
@@ -236,6 +238,7 @@ export function TaskForm({
                 id="task-due-date"
                 name="dueDate"
                 type="date"
+                min={today}
                 disabled={isSaving}
               />
             </div>

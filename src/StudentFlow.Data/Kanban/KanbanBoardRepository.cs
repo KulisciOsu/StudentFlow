@@ -232,6 +232,73 @@ public class KanbanBoardRepository : IKanbanBoardRepository
     }
     
     /// <inheritdoc />
+    public async Task<bool> DeleteTaskAsync(int projectId, int taskId)
+    {
+        const string lockColumnSql = """
+            SELECT board_column.column_id
+            FROM board_column
+            JOIN task ON task.column_id = board_column.column_id
+            WHERE task.task_id = @TaskId
+              AND task.project_id = @ProjectId
+            FOR UPDATE OF board_column
+            """;
+
+        const string deleteSql = """
+            DELETE FROM task
+            WHERE task_id = @TaskId
+              AND project_id = @ProjectId
+            RETURNING position
+            """;
+
+        const string shiftSql = """
+            UPDATE task
+            SET position = position - 1
+            WHERE project_id = @ProjectId
+              AND column_id = @ColumnId
+              AND position > @DeletedPosition
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        var columnId = await connection.QuerySingleOrDefaultAsync<int?>(
+            lockColumnSql,
+            new { ProjectId = projectId, TaskId = taskId },
+            transaction
+        );
+
+        if (columnId is null)
+        {
+            return false;
+        }
+
+        var deletedPosition = await connection.QuerySingleOrDefaultAsync<int?>(
+            deleteSql,
+            new { ProjectId = projectId, TaskId = taskId },
+            transaction
+        );
+
+        if (deletedPosition is null)
+        {
+            return false;
+        }
+
+        await connection.ExecuteAsync(
+            shiftSql,
+            new
+            {
+                ProjectId = projectId,
+                ColumnId = columnId.Value,
+                DeletedPosition = deletedPosition.Value,
+            },
+            transaction
+        );
+
+        await transaction.CommitAsync();
+        return true;
+    }
+
+    /// <inheritdoc />
     public async Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         const string sql = """

@@ -55,6 +55,14 @@ public interface IKanbanBoardRepository
     Task<bool> UpdateTaskAsync(UpdateTaskData data);
 
     /// <summary>
+    /// Smaže úkol konkrétního projektu.
+    /// </summary>
+    /// <param name="projectId">ID projektu.</param>
+    /// <param name="taskId">ID úkolu.</param>
+    /// <returns>True, pokud byl úkol smazán.</returns>
+    Task<bool> DeleteTaskAsync(int projectId, int taskId);
+
+    /// <summary>
     /// Vrátí členství uživatele v projektu.
     /// </summary>
     /// <param name="projectId">Identifikátor projektu.</param>

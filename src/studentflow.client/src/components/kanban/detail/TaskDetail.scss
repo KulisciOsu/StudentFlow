@@ -46,6 +46,11 @@
   font-size: 28px;
   cursor: pointer;
   color: #68778c;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .task-detail__body {
@@ -80,6 +85,8 @@
 .task-detail__footer {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
   padding: 16px 24px;
   border-top: 1px solid #e5eaf0;
 
@@ -88,8 +95,56 @@
     border: 1px solid #d0d7e2;
     border-radius: 6px;
     background: #fff;
+    color: #243247;
     cursor: pointer;
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
+}
+
+.task-detail__footer--spread {
+  justify-content: space-between;
+}
+
+.task-detail__footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.task-detail__footer .task-detail__danger {
+  border-color: #b42318;
+  background: #b42318;
+  color: #fff;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #912018;
+    border-color: #912018;
+  }
+}
+
+.task-detail__delete-heading {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: #243247;
+}
+
+.task-detail__delete-description {
+  margin: 0;
+  line-height: 1.6;
+  color: #566579;
+  overflow-wrap: anywhere;
+}
+
+.task-detail__error {
+  margin: 18px 0 0;
+  color: #b42318;
+  font-size: 14px;
 }
 
 @media (max-width: 520px) {
@@ -99,5 +154,59 @@
 
   .task-detail__grid {
     grid-template-columns: 1fr;
+  }
+
+  .task-detail__footer--spread {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .task-detail__footer-actions {
+    justify-content: flex-end;
+    margin-left: 0;
+  } 
+}
+
+.task-detail__footer .task-detail__edit {
+  background: #d1fae5;
+  border-color: #86efac;
+  color: #166534;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #a7f3d0;
+  }
+}
+
+.task-detail__footer .task-detail__secondary {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+  color: #fff;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #152b48;
+  }
+}
+
+.task-detail .task-edit__cancel {
+  background: #1e3a5f;
+  border: 1px solid #1e3a5f;
+  color: #fff;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #152b48;
+  }
+}
+
+.task-detail .task-edit__save {
+  background: #d1fae5;
+  border: 1px solid #86efac;
+  color: #166534;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: #a7f3d0;
   }
 }

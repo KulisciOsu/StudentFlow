@@ -134,6 +134,18 @@ public class TasksController : ControllerBase
             return Forbid();
         }
 
+        var today = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague")
+            )
+        );
+
+        if (request.DueDate is { } dueDate && dueDate < today)
+        {
+            return BadRequest("Termín úkolu nesmí být v minulosti.");
+        }
+
         var taskId = await _repository.CreateTaskAsync(new CreateTaskData
         {
             ProjectId = projectId,
@@ -229,6 +241,20 @@ public class TasksController : ControllerBase
             ));
         }
 
+        var today = DateOnly.FromDateTime(
+            TimeZoneInfo.ConvertTimeFromUtc(
+                DateTime.UtcNow,
+                TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague")
+            )
+        );
+
+        if (request.DueDate is { } dueDate
+            && dueDate < today
+            && dueDate != task.DueDate)
+        {
+            return BadRequest("Termín úkolu nesmí být v minulosti.");
+        }
+
         var updated = await _repository.UpdateTaskAsync(new UpdateTaskData
         {
             TaskId = taskId,
@@ -241,6 +267,46 @@ public class TasksController : ControllerBase
         });
 
         return updated ? NoContent() : NotFound();
+    }
+
+    /// <summary>
+    /// Smaže úkol z projektu.
+    /// </summary>
+    [HttpDelete("{taskId:int}")]
+    [ServiceFilter(typeof(CsrfValidationFilter))]
+    public async Task<IActionResult> Delete(int projectId, int taskId)
+    {
+        var project = await _repository.GetProjectAsync(projectId);
+
+        if (project is null)
+        {
+            return NotFound();
+        }
+
+        var role = await BoardAccess.GetRoleAsync(_repository, User, projectId);
+
+        if (role != ProjectRoleEnum.Leader && role != ProjectRoleEnum.Member)
+        {
+            return Forbid();
+        }
+
+        var task = await _repository.GetTaskAsync(taskId);
+
+        if (task is null || task.ProjectId != projectId)
+        {
+            return NotFound();
+        }
+
+        var currentUserId = BoardAccess.GetUserId(User);
+
+        if (role == ProjectRoleEnum.Member && task.AssigneeId != currentUserId)
+        {
+            return Forbid();
+        }
+
+        var deleted = await _repository.DeleteTaskAsync(projectId, taskId);
+
+        return deleted ? NoContent() : NotFound();
     }
 
     /// <summary>
