@@ -153,10 +153,12 @@ async function mockStudentApi(page: Page) {
       {
         id: 1,
         title: 'První integrační úkol',
+        description: null,
         columnId: 1,
         position: 0,
         priority: 'medium',
         assignee: 'Přihlášený uživatel',
+        assigneeId: 1,
         isMine: true,
         canMove: true,
         dueDate: '2099-01-15',
