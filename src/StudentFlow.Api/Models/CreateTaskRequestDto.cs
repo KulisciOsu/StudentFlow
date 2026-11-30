@@ -18,6 +18,7 @@ public sealed class CreateTaskRequestDto
     /// <summary>
     /// Volitelný popis úkolu.
     /// </summary>
+    [MaxLength(1000)]
     public string? Description { get; set; }
 
     /// <summary>

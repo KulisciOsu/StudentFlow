@@ -133,6 +133,31 @@ má hodnotu `null`. Frontend používá úplné datum pro kalendář i přehled
 termínů a stav `overdue` přebírá z API. Původní zobrazovací pole zůstávají
 pro seznam projektů a úkolů. Nová databázová migrace není potřeba.
 
+### Navazující kontrakt správy úkolů (UC05, PR #26)
+
+Správa úkolů používá `/api/projects/{projectId}/tasks`. Všechny požadavky
+vyžadují přihlášení; zápisy také platný `X-CSRF-TOKEN` získaný přes
+`GET /api/auth/csrf`. Nejde o změnu endpointů `/api/auth/*`.
+
+| Metoda | Endpoint | Úspěch | Význam |
+| --- | --- | --- | --- |
+| `GET` | `/api/projects/{projectId}/tasks` | `200` | Seznam úkolů nástěnky. |
+| `POST` | `/api/projects/{projectId}/tasks` | `201` | Vytvoří úkol; odpověď `{ "id": 42 }`. |
+| `PUT` | `/api/projects/{projectId}/tasks/{taskId}` | `204` | Upraví údaje úkolu. |
+| `DELETE` | `/api/projects/{projectId}/tasks/{taskId}` | `204` | Smaže úkol a přečísluje pozice ve sloupci. |
+| `PUT` | `/api/projects/{projectId}/tasks/{taskId}/position` | `204` | Přesune úkol nebo změní pořadí. |
+
+**Požadavek POST:**
+
+```json
+{
+  "title": "Připravit databázový model",
+  "description": "Navrhnout tabulky.",
+  "assigneeId": "123",
+  "columnId": 1,
+  "priority": "medium",
+  "dueDate": "2027-01-15"
+}
 ## Session a cookies
 
 - Cookie `__Host-StudentFlow.Session`: `Secure`, `HttpOnly`, `SameSite=Lax`,

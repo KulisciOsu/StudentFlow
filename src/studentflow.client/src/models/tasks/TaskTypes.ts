@@ -18,9 +18,9 @@ export interface Task {
   title: string
 
   /// <summary>
-  /// Popis úkolu, pokud je vyplněný.
+  /// Popis úkolu, null pokud není vyplněný.
   /// </summary>
-  description?: string | null
+  description: string | null
 
   /// <summary>
   /// Identifikátor sloupce.
@@ -45,7 +45,7 @@ export interface Task {
   /// <summary>
   /// ID řešitele pro úpravu úkolu.
   /// </summary>
-  assigneeId?: number
+  assigneeId: number
 
   /// <summary>
   /// Termín ve formátu RRRR-MM-DD, pokud je stanoven.

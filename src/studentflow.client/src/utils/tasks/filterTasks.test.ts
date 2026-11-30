@@ -3,9 +3,45 @@ import type { Task } from '../../models/tasks/TaskTypes'
 import { emptyTaskFilters, filterTasks } from './filterTasks'
 
 const tasks: Task[] = [
-  { id: 1, title: 'Návrh databázového modelu', columnId: 1, position: 0, priority: 'high', assignee: 'Jan Novák', dueDate: null, isMine: true, canMove: true },
-  { id: 2, title: 'API pro výpůjčky', columnId: 1, position: 1, priority: 'medium', assignee: 'Martin Kučera', dueDate: null, isMine: false, canMove: false },
-  { id: 3, title: 'Export výpůjček do CSV', columnId: 2, position: 0, priority: 'low', assignee: 'Martin Kučera', dueDate: null, isMine: false, canMove: false },
+  {
+    id: 1,
+    title: 'Návrh databázového modelu',
+    description: null,
+    columnId: 1,
+    position: 0,
+    priority: 'high',
+    assignee: 'Jan Novák',
+    assigneeId: 1,
+    dueDate: null,
+    isMine: true,
+    canMove: true,
+  },
+  {
+    id: 2,
+    title: 'API pro výpůjčky',
+    description: null,
+    columnId: 1,
+    position: 1,
+    priority: 'medium',
+    assignee: 'Martin Kučera',
+    assigneeId: 2,
+    dueDate: null,
+    isMine: false,
+    canMove: false,
+  },
+  {
+    id: 3,
+    title: 'Export výpůjček do CSV',
+    description: null,
+    columnId: 2,
+    position: 0,
+    priority: 'low',
+    assignee: 'Martin Kučera',
+    assigneeId: 2,
+    dueDate: null,
+    isMine: false,
+    canMove: false,
+  },
 ]
 
 /// <summary>

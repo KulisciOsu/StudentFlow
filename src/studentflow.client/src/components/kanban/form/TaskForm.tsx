@@ -7,8 +7,8 @@ import type { ProjectMember } from '../../../models/projects/ProjectMemberTypes'
 import type { TaskPriority } from '../../../models/tasks/TaskTypes'
 import { getProjectMembers } from '../../../services/projects/projectMembersApi'
 import { createTask } from '../../../services/tasks/createTaskApi'
-import './TaskForm.scss'
 import { todayPragueDate } from '../../projects/create/projectDate'
+import './TaskForm.scss'
 
 type TaskFormProps = {
   projectId: number
@@ -20,7 +20,8 @@ type TaskFormProps = {
   onCreated: () => void
 }
 
-const priorityOptions: { value: TaskPriority; label: string }[] = [
+const priorityOptions: { value: TaskPriority | null; label: string }[] = [
+  { value: null, label: 'Bez priority' },
   { value: 'low', label: 'Nízká' },
   { value: 'medium', label: 'Střední' },
   { value: 'high', label: 'Vysoká' },
@@ -42,7 +43,7 @@ export function TaskForm({
       ? authState.identity.user.id
       : ''
 
-  const [priority, setPriority] = useState<TaskPriority>('medium')
+  const [priority, setPriority] = useState<TaskPriority | null>('medium')
   const [notice, setNotice] = useState('')
   const [members, setMembers] = useState<ProjectMember[]>([])
   const [membersLoading, setMembersLoading] = useState(true)
@@ -51,6 +52,20 @@ export function TaskForm({
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [today] = useState(() => todayPragueDate())
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !isSaving) {
+        onClose()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isSaving, onClose])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -181,6 +196,7 @@ export function TaskForm({
               id="task-description"
               name="description"
               rows={4}
+              maxLength={1000}
               placeholder="Co je potřeba udělat a jak poznáme, že je úkol hotový."
               disabled={isSaving}
             />
@@ -255,7 +271,7 @@ export function TaskForm({
               >
                 {priorityOptions.map((option) => (
                   <button
-                    key={option.value}
+                    key={option.value ?? 'none'}
                     type="button"
                     className={
                       priority === option.value ? 'is-active' : ''

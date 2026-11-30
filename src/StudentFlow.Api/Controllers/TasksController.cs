@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using StudentFlow.Api.Authentication;
 using StudentFlow.Api.Models;
 using StudentFlow.Core.Kanban;
+using StudentFlow.Core.Projects;
 
 namespace StudentFlow.Api.Controllers;
 
@@ -134,16 +135,14 @@ public class TasksController : ControllerBase
             return Forbid();
         }
 
-        var today = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.UtcNow,
-                TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague")
-            )
-        );
+        var today = ProjectDeadlineCalendar.Today(DateTimeOffset.UtcNow);
 
         if (request.DueDate is { } dueDate && dueDate < today)
         {
-            return BadRequest("Termín úkolu nesmí být v minulosti.");
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Termín úkolu nesmí být v minulosti."
+            ));
         }
 
         var taskId = await _repository.CreateTaskAsync(new CreateTaskData
@@ -241,18 +240,16 @@ public class TasksController : ControllerBase
             ));
         }
 
-        var today = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTimeFromUtc(
-                DateTime.UtcNow,
-                TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague")
-            )
-        );
+        var today = ProjectDeadlineCalendar.Today(DateTimeOffset.UtcNow);
 
         if (request.DueDate is { } dueDate
             && dueDate < today
             && dueDate != task.DueDate)
         {
-            return BadRequest("Termín úkolu nesmí být v minulosti.");
+            return BadRequest(CreateProblem(
+                StatusCodes.Status400BadRequest,
+                "Termín úkolu nesmí být v minulosti."
+            ));
         }
 
         var updated = await _repository.UpdateTaskAsync(new UpdateTaskData

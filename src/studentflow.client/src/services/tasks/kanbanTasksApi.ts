@@ -12,9 +12,8 @@ function isTask(value: unknown): value is Task {
     && Number.isInteger(value.id)
     && 'title' in value
     && typeof value.title === 'string'
-    && (!('description' in value)
-      || value.description === null
-      || typeof value.description === 'string')
+    && 'description' in value
+    && (value.description === null || typeof value.description === 'string')
     && 'columnId' in value
     && typeof value.columnId === 'number'
     && Number.isInteger(value.columnId)
@@ -25,10 +24,10 @@ function isTask(value: unknown): value is Task {
     && 'priority' in value
     && (value.priority === null || ['low', 'medium', 'high'].includes(value.priority as string))
     && 'assignee' in value
-    && (!('assigneeId' in value)
-      || (typeof value.assigneeId === 'number'
-        && Number.isSafeInteger(value.assigneeId)
-        && value.assigneeId > 0))
+    && 'assigneeId' in value
+    && typeof value.assigneeId === 'number'
+    && Number.isSafeInteger(value.assigneeId)
+    && value.assigneeId > 0
     && typeof value.assignee === 'string'
     && 'dueDate' in value
     && (value.dueDate === null || typeof value.dueDate === 'string')

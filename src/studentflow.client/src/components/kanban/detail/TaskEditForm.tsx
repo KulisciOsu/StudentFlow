@@ -148,6 +148,7 @@ export function TaskEditForm({
           <textarea
             id="edit-task-description"
             rows={4}
+            maxLength={1000}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             disabled={isSaving}
@@ -202,21 +203,31 @@ export function TaskEditForm({
         </div>
 
         <div className="task-form__field">
-          <label htmlFor="edit-task-priority">Priorita</label>
-          <select
-            id="edit-task-priority"
-            value={priority ?? ''}
-            onChange={(event) => {
-              const value = event.target.value
-              setPriority(value ? value as TaskPriority : null)
-            }}
-            disabled={isSaving}
+          <label id="edit-task-priority-label">Priorita</label>
+
+          <div
+            className="task-form__priorities"
+            role="group"
+            aria-labelledby="edit-task-priority-label"
           >
-            <option value="">Bez priority</option>
-            <option value="low">Nízká</option>
-            <option value="medium">Střední</option>
-            <option value="high">Vysoká</option>
-          </select>
+            {([
+              { value: null, label: 'Bez priority' },
+              { value: 'low', label: 'Nízká' },
+              { value: 'medium', label: 'Střední' },
+              { value: 'high', label: 'Vysoká' },
+            ] as const).map((option) => (
+              <button
+                key={option.value ?? 'none'}
+                type="button"
+                className={priority === option.value ? 'is-active' : ''}
+                aria-pressed={priority === option.value}
+                onClick={() => setPriority(option.value)}
+                disabled={isSaving}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {membersError && (

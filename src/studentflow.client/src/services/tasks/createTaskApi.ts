@@ -10,7 +10,7 @@ export type CreateTaskRequest = {
   description: string | null
   assigneeId: string
   columnId: number
-  priority: TaskPriority
+  priority: TaskPriority | null
   dueDate: string | null
 }
 

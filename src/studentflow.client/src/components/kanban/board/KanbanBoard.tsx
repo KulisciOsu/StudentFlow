@@ -246,23 +246,23 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
       aria-labelledby="kanban-board-title"
     >
       <ProjectSidebar
-      projectId={projectId}
-      projectName={project.name}
-      teamName={project.teamName}
-      isLeader={project.isLeader}
-      home={home}
-      onNavigate={onNavigate}
-      activePage="board"
-    />
-
-    <div className="kanban-board__content">
-      <BoardHeader
-        project={project}
+        projectId={projectId}
+        projectName={project.name}
+        teamName={project.teamName}
+        isLeader={project.isLeader}
         home={home}
         onNavigate={onNavigate}
-        columns={columns}
-        onTaskCreated={() => setTasksRefreshKey((current) => current + 1)}
+        activePage="board"
       />
+
+      <div className="kanban-board__content">
+        <BoardHeader
+          project={project}
+          home={home}
+          onNavigate={onNavigate}
+          columns={columns}
+          onTaskCreated={() => setTasksRefreshKey((current) => current + 1)}
+        />
       <BoardFilters
         filters={filters}
         assignees={assignees}
@@ -288,6 +288,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
           onMoveTask={(taskId, columnId) => void moveTask(
             taskId, columnId, tasks.filter((task) => task.columnId === columnId).length,
           )}
+          onTaskOpen={setSelectedTaskId}
         />
       ) : (
         <DndContext
@@ -372,7 +373,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
           onDismiss={dismissMoveError}
         />
       )}
-    </div>  
+     </div>
     </section>
   )
 }

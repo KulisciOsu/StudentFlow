@@ -135,6 +135,169 @@ public class BoardApiTests
     }
 
     /// <summary>
+    /// Ověří, že vytvoření, úprava ani smazání úkolu
+    /// neprojdou bez platného CSRF tokenu.
+    /// </summary>
+    [Theory]
+    [InlineData("POST", "/api/projects/1/tasks")]
+    [InlineData("PUT", "/api/projects/1/tasks/4")]
+    [InlineData("DELETE", "/api/projects/1/tasks/4")]
+    public async Task Board_TaskCrudWithoutCsrf_Returns403CsrfInvalid(
+        string method,
+        string url)
+    {
+        await using var app = await CreateAppAsync();
+        await SignInAsync(app, "clen@example.test", "STUDENT");
+
+        await app.Database.ExecuteAsync("""
+            INSERT INTO project_member (project_id, user_id, is_leader)
+            SELECT 1, user_id, FALSE
+            FROM app_user
+            WHERE email = 'clen@example.test';
+
+            UPDATE task
+            SET assignee_id = (
+                SELECT user_id
+                FROM app_user
+                WHERE email = 'clen@example.test'
+            )
+            WHERE task_id = 4;
+            """);
+
+        var before = await GetJsonAsync(app, "/api/projects/1/tasks");
+
+        app.Client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+
+        using var request = new HttpRequestMessage(
+            new HttpMethod(method),
+            url);
+
+        if (method == "POST")
+        {
+            request.Content = JsonContent.Create(new
+            {
+                title = "Testovací úkol",
+                description = "Test CSRF",
+                assigneeId = "1",
+                columnId = 1,
+                priority = "medium",
+                dueDate = (string?)null,
+            });
+        }
+        else if (method == "PUT")
+        {
+            request.Content = JsonContent.Create(new
+            {
+                title = "Testovací úkol",
+                description = "Test CSRF",
+                assigneeId = "1",
+                priority = "medium",
+                dueDate = (string?)null,
+            });
+        }
+
+        var response = await app.Client.SendAsync(request);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var after = await GetJsonAsync(app, "/api/projects/1/tasks");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal("CSRF_INVALID", problem.GetProperty("code").GetString());
+        Assert.Equal(before.ToString(), after.ToString());
+    }
+
+    /// <summary>
+    /// Ověří vytvoření, úpravu a smazání vlastního úkolu přes HTTP a PostgreSQL.
+    /// </summary>
+    [Fact]
+    public async Task Board_Member_CreatesUpdatesAndDeletesOwnTask()
+    {
+        await using var app = await CreateAppAsync();
+        await SignInAsync(app, "crud@example.test", "STUDENT");
+
+        await app.Database.ExecuteAsync("""
+            INSERT INTO project_member (project_id, user_id, is_leader)
+            SELECT 1, user_id, FALSE
+            FROM app_user
+            WHERE email = 'crud@example.test';
+            """);
+
+        var before = await GetJsonAsync(app, "/api/projects/1/tasks");
+        var assigneeId = before.EnumerateArray()
+            .First()
+            .GetProperty("assigneeId")
+            .GetInt64();
+
+        // Použijeme skutečné ID přihlášeného člena z databáze.
+        var userTasks = await app.Database.DataSource.OpenConnectionAsync();
+        long memberId;
+
+        await using (userTasks)
+        {
+            await using var command = userTasks.CreateCommand();
+            command.CommandText = """
+                SELECT user_id FROM app_user WHERE email = 'crud@example.test'
+                """;
+            memberId = (long)(await command.ExecuteScalarAsync())!;
+        }
+
+        var create = await app.Client.PostAsJsonAsync(
+            "/api/projects/1/tasks",
+            new
+            {
+                title = "Nový integrační úkol",
+                description = "Popis vytvořeného úkolu",
+                assigneeId = memberId.ToString(),
+                columnId = 1,
+                priority = "low",
+                dueDate = (string?)null,
+            });
+
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+
+        var createdJson = await create.Content.ReadFromJsonAsync<JsonElement>();
+        var taskId = createdJson.GetProperty("id").GetInt32();
+
+        var afterCreate = await GetJsonAsync(app, "/api/projects/1/tasks");
+        var created = FindTask(afterCreate, taskId);
+
+        Assert.Equal("Nový integrační úkol", created.GetProperty("title").GetString());
+        Assert.Equal("Popis vytvořeného úkolu", created.GetProperty("description").GetString());
+        Assert.Equal(memberId, created.GetProperty("assigneeId").GetInt64());
+
+        var update = await app.Client.PutAsJsonAsync(
+            $"/api/projects/1/tasks/{taskId}",
+            new
+            {
+                title = "Upravený integrační úkol",
+                description = "Nový popis",
+                assigneeId = memberId.ToString(),
+                priority = (string?)null,
+                dueDate = (string?)null,
+            });
+
+        Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
+
+        var afterUpdate = await GetJsonAsync(app, "/api/projects/1/tasks");
+        var updated = FindTask(afterUpdate, taskId);
+
+        Assert.Equal("Upravený integrační úkol", updated.GetProperty("title").GetString());
+        Assert.Equal("Nový popis", updated.GetProperty("description").GetString());
+        Assert.Equal(JsonValueKind.Null, updated.GetProperty("priority").ValueKind);
+
+        var delete = await app.Client.DeleteAsync($"/api/projects/1/tasks/{taskId}");
+
+        Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
+
+        var afterDelete = await GetJsonAsync(app, "/api/projects/1/tasks");
+
+        Assert.DoesNotContain(
+            afterDelete.EnumerateArray(),
+            task => task.GetProperty("id").GetInt32() == taskId);
+
+        Assert.Equal(before.GetArrayLength(), afterDelete.GetArrayLength());
+    }
+
+    /// <summary>
     /// Vytvoří API nad databází s ukázkovým projektem a jeho členy.
     /// </summary>
     private static async Task<RegistrationApp> CreateAppAsync()

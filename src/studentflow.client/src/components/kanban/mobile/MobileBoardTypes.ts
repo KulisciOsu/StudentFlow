@@ -19,4 +19,7 @@ export interface MobileBoardProps {
   /// Přesune úkol na konec cílového sloupce.
   /// </summary>
   onMoveTask: (taskId: number, columnId: number) => void
+
+  /** Otevře detail vybraného úkolu. */
+  onTaskOpen: (taskId: number) => void
 }

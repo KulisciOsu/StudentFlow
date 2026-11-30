@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getTasks, saveTaskMove } from '../../services/tasks/kanbanTasksApi'
 import type {
   FailedTaskMove,
@@ -19,6 +19,8 @@ export function useKanbanTasks(
     status: 'loading',
   })
 
+  const loadedProjectId = useRef<number | null>(null)
+
   const [moveError, setMoveError] = useState<FailedTaskMove | null>(null)
 
   useEffect(() => {
@@ -27,18 +29,23 @@ export function useKanbanTasks(
     const timeoutId = window.setTimeout(() => controller.abort(), 10000)
 
     async function loadTasks() {
-      setState({ tasks: [], status: 'loading' })
+      if (loadedProjectId.current !== projectId) {
+        setState({ tasks: [], status: 'loading' })
+      }
       setMoveError(null)
 
       try {
         const tasks = await getTasks(projectId, controller.signal)
 
         if (!disposed) {
+          loadedProjectId.current = projectId
           setState({ tasks, status: 'ready' })
         }
       } catch {
         if (!disposed) {
-          setState({ tasks: [], status: 'error' })
+          if (loadedProjectId.current !== projectId) {
+            setState({ tasks: [], status: 'error' })
+          }
         }
       } finally {
         window.clearTimeout(timeoutId)

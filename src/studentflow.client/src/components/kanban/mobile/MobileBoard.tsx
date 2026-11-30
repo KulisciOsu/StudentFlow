@@ -8,7 +8,7 @@ import './MobileBoard.scss'
 /// <summary>
 /// Zobrazuje nástěnku na mobilu: sloupce v záložkách a přesun tlačítkem.
 /// </summary>
-export function MobileBoard({ columns, tasks, onMoveTask }: MobileBoardProps) {
+export function MobileBoard({ columns, tasks, onMoveTask, onTaskOpen }: MobileBoardProps) {
   const [selectedColumnId, setSelectedColumnId] = useState<number | null>(null)
   const activeColumn = columns.find((column) => column.id === selectedColumnId) ?? columns[0]
   const columnTasks = tasks
@@ -44,7 +44,14 @@ export function MobileBoard({ columns, tasks, onMoveTask }: MobileBoardProps) {
           return (
             <li key={task.id}>
               <article className={classNames.join(' ')}>
-                <TaskCardContent task={task} isDone={activeColumn.isDone} />
+                <button
+                  type="button"
+                  className="mobile-board-task-open"
+                  aria-label={`Otevřít detail úkolu ${task.title}`}
+                  onClick={() => onTaskOpen(task.id)}
+                >
+                  <TaskCardContent task={task} isDone={activeColumn.isDone} />
+                </button>
                 {task.canMove && (
                   <label className="mobile-board-move">
                     <span>Přesunout</span>
