@@ -5,6 +5,11 @@ import type { Task } from '../../../models/tasks/TaskTypes'
 /// </summary>
 export interface TaskCardProps {
   /// <summary>
+  /// Otevře detail vybraného úkolu.
+  /// </summary>
+  onOpen?: (taskId: number) => void
+  
+  /// <summary>
   /// Data úkolu.
   /// </summary>
   task: Task

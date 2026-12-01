@@ -14,4 +14,9 @@ export interface KanbanColumnProps {
   /// Úkoly sloupce.
   /// </summary>
   tasks: Task[]
+
+  /// <summary>
+  /// Otevře detail vybraného úkolu.
+  /// </summary>
+  onTaskOpen: (taskId: number) => void
 }

@@ -103,6 +103,118 @@ public class FakeKanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public Task<int> CreateTaskAsync(CreateTaskData data)
+    {
+        lock (_lock)
+        {
+            var id = _tasks.Max(task => task.Id) + 1;
+
+            var position = _tasks
+                .Where(task => task.ColumnId == data.ColumnId)
+                .Select(task => task.Position)
+                .DefaultIfEmpty(-1)
+                .Max() + 1;
+
+            var task = new KanbanBoardTaskDto
+            {
+                Id = id,
+                ProjectId = data.ProjectId,
+                ColumnId = data.ColumnId,
+                Position = position,
+                Title = data.Title,
+                Priority = data.Priority,
+                Assignee = data.AssigneeId.ToString(),
+                AssigneeId = data.AssigneeId,
+                DueDate = data.DueDate,
+            };
+
+            _tasks.Add(task);
+
+            return Task.FromResult(id);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> UpdateTaskAsync(UpdateTaskData data)
+    {
+        lock (_lock)
+        {
+            var index = _tasks.FindIndex(task =>
+                task.Id == data.TaskId
+                && task.ProjectId == data.ProjectId);
+
+            if (index < 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            var original = _tasks[index];
+
+            _tasks[index] = new KanbanBoardTaskDto
+            {
+                Id = original.Id,
+                ProjectId = original.ProjectId,
+                ColumnId = original.ColumnId,
+                Position = original.Position,
+                Title = data.Title,
+                Description = data.Description,
+                Priority = data.Priority,
+                Assignee = data.AssigneeId.ToString(),
+                AssigneeId = data.AssigneeId,
+                DueDate = data.DueDate,
+                IsMine = original.IsMine,
+                CanMove = original.CanMove,
+            };
+
+            return Task.FromResult(true);
+        }
+    }
+
+    /// <inheritdoc />
+    public Task<bool> DeleteTaskAsync(int projectId, int taskId)
+    {
+        lock (_lock)
+        {
+            var task = _tasks.FirstOrDefault(item =>
+                item.Id == taskId && item.ProjectId == projectId);
+
+            if (task is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            _tasks.Remove(task);
+
+            _tasks = _tasks.Select(item =>
+            {
+                if (item.ColumnId != task.ColumnId
+                    || item.Position <= task.Position)
+                {
+                    return item;
+                }
+
+                return new KanbanBoardTaskDto
+                {
+                    Id = item.Id,
+                    ProjectId = item.ProjectId,
+                    ColumnId = item.ColumnId,
+                    Position = item.Position - 1,
+                    Title = item.Title,
+                    Description = item.Description,
+                    Priority = item.Priority,
+                    Assignee = item.Assignee,
+                    AssigneeId = item.AssigneeId,
+                    DueDate = item.DueDate,
+                    IsMine = item.IsMine,
+                    CanMove = item.CanMove,
+                };
+            }).ToList();
+
+            return Task.FromResult(true);
+        }
+    }
+
+    /// <inheritdoc />
     public Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         if (_members.TryGetValue((projectId, userId), out var isLeader))

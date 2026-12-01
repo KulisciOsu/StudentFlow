@@ -18,6 +18,11 @@ export interface Task {
   title: string
 
   /// <summary>
+  /// Popis úkolu, null pokud není vyplněný.
+  /// </summary>
+  description: string | null
+
+  /// <summary>
   /// Identifikátor sloupce.
   /// </summary>
   columnId: number
@@ -36,6 +41,11 @@ export interface Task {
   /// Jméno řešitele.
   /// </summary>
   assignee: string
+
+  /// <summary>
+  /// ID řešitele pro úpravu úkolu.
+  /// </summary>
+  assigneeId: number
 
   /// <summary>
   /// Termín ve formátu RRRR-MM-DD, pokud je stanoven.

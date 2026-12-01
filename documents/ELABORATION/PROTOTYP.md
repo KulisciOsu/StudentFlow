@@ -27,7 +27,8 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | UC13 | Spravovat členy týmu | KAN-50 (KAN-90 až KAN-94) | Adam Gebauer | **Hotovo** | Seznam členů, přidání podle e-mailu, odebrání s potvrzením. |
 | UC06 | Zobrazit projekt a jeho průběh | KAN-47 (KAN-80 až KAN-84) a nástěnka (KAN-96 až KAN-99) | Honza Sebroň, Marek Szczepanik | **Částečně** | Přehled projektů a úkolů člena a nástěnka projektu fungují. Přehled vyučujícího zatím projekty nevypisuje. |
 | UC01 | Aktualizovat stav úkolu | Nástěnka (KAN-96 až KAN-99, KAN-122) | Marek Szczepanik | **Částečně** | Přesun přetažením (na mobilu výběrem sloupce), uložení, oprávnění a vrácení karty při chybě. Historie změn a detekce souběžných změn jsou rozšířením na letní semestr. |
-| UC02, UC03, UC05, UC07 až UC11, UC14 | ostatní | | | **Letní semestr** | Viz [plán projektu](PLAN_PROJEKTU.md). Úkoly na nástěnce jsou zatím ukázková data. |
+| UC05 | Spravovat úkoly | Nástěnka – CRUD úkolů (PR #26) | Honza Sebroň | **Hotovo** | Vytváření, úprava a mazání úkolů včetně názvu, popisu, řešitele, priority a termínu. Oprávnění a CSRF kontroluje API. |
+| UC02, UC03, UC07 až UC11, UC14 | ostatní | | | **Letní semestr** | Viz [plán projektu](PLAN_PROJEKTU.md). Komentáře, přílohy a další rozšíření zatím nejsou součástí prototypu. |
 
 ## Pokrytí požadavků
 
@@ -37,7 +38,7 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | FP02 Uživatelské role | Částečně | Typ účtu a role v projektu fungují. Vyučující má zatím přístup ke všem nástěnkám, viz omezení A01. |
 | FP03 Správa projektů | Částečně | Založení projektu (UC04). Úprava údajů (UC14) chybí. |
 | FP04 Správa týmů | Hotovo | UC04, UC13 |
-| FP05 až FP07 Úkoly, přiřazení, termíny | Letní semestr | UC05 |
+| FP05 až FP07 Úkoly, přiřazení, termíny | Hotovo | UC05 – vytváření, úprava a mazání úkolů, přiřazení řešitele a správa termínů. |
 | FP08 Kanban nástěnka | Hotovo | UC01 v základním rozsahu |
 | FP09, FP10 Komentáře, přílohy | Letní semestr | UC02, UC03, UC08 |
 | FP11 Přehled práce | Hotovo | Úvodní dashboard KAN-148: osobní statistiky, postup projektů, nejbližší termíny, kalendář a původní seznam projektů. |

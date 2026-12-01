@@ -14,8 +14,32 @@ vi.mock('../../services/tasks/kanbanTasksApi', () => ({
 const projectId = 1
 
 const tasks: Task[] = [
-  { id: 1, title: 'První', columnId: 1, position: 0, priority: null, assignee: 'Jan Novák', dueDate: null, isMine: true, canMove: true },
-  { id: 2, title: 'Druhý', columnId: 2, position: 0, priority: null, assignee: 'Jan Novák', dueDate: null, isMine: true, canMove: true },
+  {
+    id: 1,
+    title: 'První',
+    description: null,
+    columnId: 1,
+    position: 0,
+    priority: null,
+    assignee: 'Jan Novák',
+    assigneeId: 1,
+    dueDate: null,
+    isMine: true,
+    canMove: true,
+  },
+  {
+    id: 2,
+    title: 'Druhý',
+    description: null,
+    columnId: 2,
+    position: 0,
+    priority: null,
+    assignee: 'Jan Novák',
+    assigneeId: 1,
+    dueDate: null,
+    isMine: true,
+    canMove: true,
+  },
 ]
 
 /// <summary>
@@ -91,5 +115,41 @@ describe('useKanbanTasks', () => {
     await act(() => result.current.moveTask(1, 1, 0))
 
     expect(saveTaskMove).not.toHaveBeenCalled()
+  })
+  it('při obnovení ponechá úkoly zobrazené až do dokončení načítání', async () => {
+    let finishRefresh!: (updatedTasks: Task[]) => void
+
+    vi.mocked(getTasks)
+      .mockResolvedValueOnce(tasks)
+      .mockImplementationOnce(
+        () => new Promise<Task[]>((resolve) => {
+          finishRefresh = resolve
+        }),
+      )
+
+    const { result, rerender } = renderHook(
+      ({ refreshKey }) => useKanbanTasks(projectId, refreshKey),
+      { initialProps: { refreshKey: 0 } },
+    )
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    rerender({ refreshKey: 1 })
+
+    await waitFor(() => expect(getTasks).toHaveBeenCalledTimes(2))
+
+    // Během načítání na pozadí zůstává původní nástěnka viditelná.
+    expect(result.current.status).toBe('ready')
+    expect(result.current.tasks).toEqual(tasks)
+
+    const updatedTasks = tasks.slice(0, 1)
+
+    await act(async () => {
+      finishRefresh(updatedTasks)
+    })
+
+    await waitFor(() => {
+      expect(result.current.tasks).toEqual(updatedTasks)
+    })
   })
 })

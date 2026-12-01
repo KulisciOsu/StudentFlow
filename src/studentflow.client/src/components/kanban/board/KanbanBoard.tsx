@@ -28,10 +28,12 @@ import { KanbanColumn } from '../column/KanbanColumn'
 import { MoveErrorToast } from '../feedback/MoveErrorToast'
 import { BoardFilters } from '../filters/BoardFilters'
 import { BoardHeader } from '../header/BoardHeader'
+import { ProjectSidebar } from '../sidebar/ProjectSidebar'
 import type { HomeLink, NavigateTo } from '../../../models/navigation/NavigationTypes'
 import { MobileBoard } from '../mobile/MobileBoard'
 import { TaskCardContent } from '../task/TaskCardContent'
 import './KanbanBoard.scss'
+import { TaskDetail } from '../detail/TaskDetail'
 
 type KanbanBoardProps = {
   projectId: number
@@ -62,6 +64,8 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
   const { project, status: projectStatus } = useKanbanProject(projectId)
   const { columns, status: columnsStatus } = useKanbanColumns(projectId)
 
+  const [tasksRefreshKey, setTasksRefreshKey] = useState(0)
+
   const {
     tasks,
     status: tasksStatus,
@@ -69,11 +73,12 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
     moveTask,
     retryMove,
     dismissMoveError,
-  } = useKanbanTasks(projectId)
+  } = useKanbanTasks(projectId, tasksRefreshKey)
 
   const [filters, setFilters] = useState<TaskFilters>(emptyTaskFilters)
   const isMobile = useIsMobile()
   const [activeTaskId, setActiveTaskId] = useState<number | null>(null)
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null)
   const [previewTasks, setPreviewTasks] = useState<Task[] | null>(null)
 
   const displayedTasks = previewTasks ?? tasks
@@ -81,6 +86,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
     filterTasks(displayedTasks, filters).map((task) => task.id),
   )
   const activeTask = displayedTasks.find((task) => task.id === activeTaskId)
+  const selectedTask = tasks.find((task) => task.id === selectedTaskId)
 
   const assignees = [
     ...new Set(tasks.map((task) => task.assignee)),
@@ -239,7 +245,24 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
       className="kanban-board"
       aria-labelledby="kanban-board-title"
     >
-      <BoardHeader project={project} home={home} onNavigate={onNavigate} />
+      <ProjectSidebar
+        projectId={projectId}
+        projectName={project.name}
+        teamName={project.teamName}
+        isLeader={project.isLeader}
+        home={home}
+        onNavigate={onNavigate}
+        activePage="board"
+      />
+
+      <div className="kanban-board__content">
+        <BoardHeader
+          project={project}
+          home={home}
+          onNavigate={onNavigate}
+          columns={columns}
+          onTaskCreated={() => setTasksRefreshKey((current) => current + 1)}
+        />
       <BoardFilters
         filters={filters}
         assignees={assignees}
@@ -265,6 +288,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
           onMoveTask={(taskId, columnId) => void moveTask(
             taskId, columnId, tasks.filter((task) => task.columnId === columnId).length,
           )}
+          onTaskOpen={setSelectedTaskId}
         />
       ) : (
         <DndContext
@@ -292,6 +316,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
                   .sort(
                     (first, second) => first.position - second.position,
                   )}
+                onTaskOpen={setSelectedTaskId}  
               />
             ))}
           </div>
@@ -325,6 +350,17 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
         </DndContext>
       )}
 
+      {selectedTask && (
+        <TaskDetail
+          task={selectedTask}
+          columns={columns}
+          projectId={projectId}
+          isLeader={project.isLeader}
+          onClose={() => setSelectedTaskId(null)}
+          onTaskUpdated={() => setTasksRefreshKey((current) => current + 1)}
+        />
+      )}
+
       {moveError && (
         <MoveErrorToast
           taskTitle={moveError.task.title}
@@ -337,6 +373,7 @@ export function KanbanBoard({ projectId, home, onNavigate }: KanbanBoardProps) {
           onDismiss={dismissMoveError}
         />
       )}
+     </div>
     </section>
   )
 }

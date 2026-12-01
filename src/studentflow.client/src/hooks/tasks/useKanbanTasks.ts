@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getTasks, saveTaskMove } from '../../services/tasks/kanbanTasksApi'
 import type {
   FailedTaskMove,
@@ -10,11 +10,16 @@ import { moveTask as moveTaskInBoard } from '../../utils/tasks/moveTask'
 /**
  * Spravuje načítání úkolů nástěnky.
  */
-export function useKanbanTasks(projectId: number): KanbanTasksResult {
+export function useKanbanTasks(
+  projectId: number,
+  refreshKey = 0,
+): KanbanTasksResult {
   const [state, setState] = useState<KanbanTasksState>({
     tasks: [],
     status: 'loading',
   })
+
+  const loadedProjectId = useRef<number | null>(null)
 
   const [moveError, setMoveError] = useState<FailedTaskMove | null>(null)
 
@@ -24,18 +29,23 @@ export function useKanbanTasks(projectId: number): KanbanTasksResult {
     const timeoutId = window.setTimeout(() => controller.abort(), 10000)
 
     async function loadTasks() {
-      setState({ tasks: [], status: 'loading' })
+      if (loadedProjectId.current !== projectId) {
+        setState({ tasks: [], status: 'loading' })
+      }
       setMoveError(null)
 
       try {
         const tasks = await getTasks(projectId, controller.signal)
 
         if (!disposed) {
+          loadedProjectId.current = projectId
           setState({ tasks, status: 'ready' })
         }
       } catch {
         if (!disposed) {
-          setState({ tasks: [], status: 'error' })
+          if (loadedProjectId.current !== projectId) {
+            setState({ tasks: [], status: 'error' })
+          }
         }
       } finally {
         window.clearTimeout(timeoutId)
@@ -49,7 +59,7 @@ export function useKanbanTasks(projectId: number): KanbanTasksResult {
       window.clearTimeout(timeoutId)
       controller.abort()
     }
-  }, [projectId])
+  }, [projectId, refreshKey])
 
   /**
    * Přesune úkol a uloží změnu. Při chybě vrátí úkol na původní místo.

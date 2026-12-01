@@ -16,6 +16,7 @@ public class KanbanBoardRepository : IKanbanBoardRepository
                task.column_id AS ColumnId,
                task.position AS Position,
                task.title AS Title,
+               task.description AS Description,
                task.priority AS Priority,
                COALESCE(app_user.first_name || ' ' || app_user.last_name, app_user.display_name) AS Assignee,
                task.assignee_id AS AssigneeId,
@@ -143,6 +144,161 @@ public class KanbanBoardRepository : IKanbanBoardRepository
     }
 
     /// <inheritdoc />
+    public async Task<int> CreateTaskAsync(CreateTaskData data)
+    {
+        const string lockColumnSql = """
+            SELECT column_id
+            FROM board_column
+            WHERE column_id = @ColumnId
+            AND project_id = @ProjectId
+            FOR UPDATE
+            """;
+
+        const string insertSql = """
+            INSERT INTO task (
+                project_id,
+                column_id,
+                position,
+                title,
+                description,
+                priority,
+                assignee_id,
+                due_date
+            )
+            VALUES (
+                @ProjectId,
+                @ColumnId,
+                (
+                    SELECT COALESCE(MAX(position), -1) + 1
+                    FROM task
+                    WHERE column_id = @ColumnId
+                ),
+                @Title,
+                @Description,
+                @Priority,
+                @AssigneeId,
+                @DueDate
+            )
+            RETURNING task_id
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        // Zamkne cílový sloupec, aby se souběžně vytvářené
+        // úkoly nepokoušely získat stejnou pozici.
+        var columnId = await connection.QuerySingleOrDefaultAsync<int?>(
+            lockColumnSql,
+            new { data.ColumnId, data.ProjectId },
+            transaction
+        );
+
+        if (columnId is null)
+        {
+            throw new InvalidOperationException(
+                "Cílový sloupec neexistuje v daném projektu."
+            );
+        }
+
+        var taskId = await connection.QuerySingleAsync<int>(
+            insertSql,
+            data,
+            transaction
+        );
+
+        await transaction.CommitAsync();
+
+        return taskId;
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> UpdateTaskAsync(UpdateTaskData data)
+    {
+        const string sql = """
+            UPDATE task
+            SET title = @Title,
+                description = @Description,
+                assignee_id = @AssigneeId,
+                priority = @Priority,
+                due_date = @DueDate
+            WHERE task_id = @TaskId
+              AND project_id = @ProjectId
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        var affectedRows = await connection.ExecuteAsync(sql, data);
+
+        return affectedRows == 1;
+    }
+    
+    /// <inheritdoc />
+    public async Task<bool> DeleteTaskAsync(int projectId, int taskId)
+    {
+        const string lockColumnSql = """
+            SELECT board_column.column_id
+            FROM board_column
+            JOIN task ON task.column_id = board_column.column_id
+            WHERE task.task_id = @TaskId
+              AND task.project_id = @ProjectId
+            FOR UPDATE OF board_column
+            """;
+
+        const string deleteSql = """
+            DELETE FROM task
+            WHERE task_id = @TaskId
+              AND project_id = @ProjectId
+            RETURNING position
+            """;
+
+        const string shiftSql = """
+            UPDATE task
+            SET position = position - 1
+            WHERE project_id = @ProjectId
+              AND column_id = @ColumnId
+              AND position > @DeletedPosition
+            """;
+
+        await using var connection = await _dataSource.OpenConnectionAsync();
+        await using var transaction = await connection.BeginTransactionAsync();
+
+        var columnId = await connection.QuerySingleOrDefaultAsync<int?>(
+            lockColumnSql,
+            new { ProjectId = projectId, TaskId = taskId },
+            transaction
+        );
+
+        if (columnId is null)
+        {
+            return false;
+        }
+
+        var deletedPosition = await connection.QuerySingleOrDefaultAsync<int?>(
+            deleteSql,
+            new { ProjectId = projectId, TaskId = taskId },
+            transaction
+        );
+
+        if (deletedPosition is null)
+        {
+            return false;
+        }
+
+        await connection.ExecuteAsync(
+            shiftSql,
+            new
+            {
+                ProjectId = projectId,
+                ColumnId = columnId.Value,
+                DeletedPosition = deletedPosition.Value,
+            },
+            transaction
+        );
+
+        await transaction.CommitAsync();
+        return true;
+    }
+
+    /// <inheritdoc />
     public async Task<bool?> GetMembershipAsync(int projectId, long userId)
     {
         const string sql = """
@@ -222,6 +378,7 @@ public class KanbanBoardRepository : IKanbanBoardRepository
             ColumnId = row.ColumnId,
             Position = row.Position,
             Title = row.Title,
+            Description = row.Description,
             Priority = row.Priority,
             Assignee = row.Assignee,
             AssigneeId = row.AssigneeId,
@@ -273,6 +430,8 @@ public class KanbanBoardRepository : IKanbanBoardRepository
         public int Position { get; set; }
 
         public string Title { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
 
         public string? Priority { get; set; }
 

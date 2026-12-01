@@ -41,6 +41,28 @@ public interface IKanbanBoardRepository
     Task<KanbanBoardTaskDto?> GetTaskAsync(int taskId);
 
     /// <summary>
+    /// Vytvoří nový úkol v projektu a vrátí jeho ID.
+    /// </summary>
+    /// <param name="data">Údaje nového úkolu.</param>
+    /// <returns>Identifikátor vytvořeného úkolu.</returns>
+    Task<int> CreateTaskAsync(CreateTaskData data);
+
+    /// <summary>
+    /// Aktualizuje údaje existujícího úkolu.
+    /// </summary>
+    /// <param name="data">Nové údaje úkolu.</param>
+    /// <returns>True, pokud byl úkol nalezen a aktualizován.</returns>
+    Task<bool> UpdateTaskAsync(UpdateTaskData data);
+
+    /// <summary>
+    /// Smaže úkol konkrétního projektu.
+    /// </summary>
+    /// <param name="projectId">ID projektu.</param>
+    /// <param name="taskId">ID úkolu.</param>
+    /// <returns>True, pokud byl úkol smazán.</returns>
+    Task<bool> DeleteTaskAsync(int projectId, int taskId);
+
+    /// <summary>
     /// Vrátí členství uživatele v projektu.
     /// </summary>
     /// <param name="projectId">Identifikátor projektu.</param>

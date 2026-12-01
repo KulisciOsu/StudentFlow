@@ -254,8 +254,11 @@ test('na mobilu jsou sloupce v záložkách, přesun jen u vlastních úkolů a 
   await page.getByRole('tab', { name: /K řešení/ }).click()
   await expect(card(page, foreignTask)).toBeVisible()
   await expect(page.getByLabel(`Přesunout úkol ${foreignTask}`)).toHaveCount(0)
-  // Vytváření úkolů ani stránky Plán, Statistiky a Soubory zatím neexistují, proto je mobil nenabízí.
-  await expect(page.getByRole('button', { name: 'Nový úkol' })).toHaveCount(0)
+  // Vytváření úkolů je nově dostupné také na mobilu (UC05).
+  const newTaskButton = page.getByRole('button', { name: 'Nový úkol' })
+  await expect(newTaskButton).toBeVisible()
+  await newTaskButton.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Hlavní navigace' })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

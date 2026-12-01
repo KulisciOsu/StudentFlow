@@ -122,6 +122,77 @@ public class KanbanBoardRepositoryTests
     }
 
     /// <summary>
+    /// Nový úkol dostane pozici za posledním úkolem cílového sloupce.
+    /// </summary>
+    [Fact]
+    public async Task CreateTask_AppendsTaskToEndOfColumn()
+    {
+        await using var database = await CreateDatabaseAsync();
+        var repository = new KanbanBoardRepository(database.DataSource);
+
+        var before = await repository.GetTasksAsync(1);
+        var columnTasks = before.Where(task => task.ColumnId == 1).ToList();
+        var assigneeId = before.First().AssigneeId;
+
+        var newId = await repository.CreateTaskAsync(new CreateTaskData
+        {
+            ProjectId = 1,
+            ColumnId = 1,
+            Title = "Nový úkol",
+            Description = "Integrační test",
+            AssigneeId = assigneeId,
+            Priority = null,
+            DueDate = null,
+        });
+
+        var after = await repository.GetTasksAsync(1);
+        var created = after.Single(task => task.Id == newId);
+
+        Assert.Equal(1, created.ColumnId);
+        Assert.Equal(columnTasks.Count, created.Position);
+        Assert.Equal("Integrační test", created.Description);
+        Assert.Equal(
+            Enumerable.Range(0, columnTasks.Count + 1),
+            after.Where(task => task.ColumnId == 1)
+                .OrderBy(task => task.Position)
+                .Select(task => task.Position));
+    }
+
+    /// <summary>
+    /// Smazání úkolu přečísluje zbývající pozice ve stejném sloupci.
+    /// </summary>
+    [Fact]
+    public async Task DeleteTask_ClosesGapInColumnPositions()
+    {
+        await using var database = await CreateDatabaseAsync();
+        var repository = new KanbanBoardRepository(database.DataSource);
+
+        var before = await repository.GetTasksAsync(1);
+        var columnTasks = before
+            .Where(task => task.ColumnId == 1)
+            .OrderBy(task => task.Position)
+            .ToList();
+
+        Assert.True(columnTasks.Count >= 2);
+
+        var deletedId = columnTasks[0].Id;
+        var deleted = await repository.DeleteTaskAsync(1, deletedId);
+
+        Assert.True(deleted);
+
+        var after = await repository.GetTasksAsync(1);
+
+        Assert.DoesNotContain(after, task => task.Id == deletedId);
+        Assert.Equal(
+            Enumerable.Range(0, columnTasks.Count - 1),
+            after.Where(task => task.ColumnId == 1)
+                .OrderBy(task => task.Position)
+                .Select(task => task.Position));
+
+        Assert.False(await repository.DeleteTaskAsync(1, deletedId));
+    }
+
+    /// <summary>
     /// Vytvoří testovací databázi s tabulkami, ukázkovými daty nástěnky a členy projektu.
     /// </summary>
     private static async Task<PostgresTestDatabase> CreateDatabaseAsync()
@@ -135,6 +206,7 @@ public class KanbanBoardRepositoryTests
             await database.ApplyMigrationAsync("V007__project_description.sql");
             await database.ApplyMigrationAsync("V006__dashboard_membership.sql");
             await database.ApplyMigrationAsync("V20261110_1832__seed_kanban_demo_members.sql");
+            await database.ApplyMigrationAsync("V20261129_2100__task_description.sql");
 
             return database;
         }
