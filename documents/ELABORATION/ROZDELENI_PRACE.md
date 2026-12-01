@@ -16,19 +16,21 @@ Vedoucí oblasti koordinuje svou oblast a kontroluje výstupy ostatních (riziko
 
 ## Princip: každý člen staví celou funkční část
 
-Pro implementaci si tým rozdělil práci podle funkčních částí systému (epiků v Jiře), ne podle vrstev. Každý člen dodal jednu funkční část celou: wireframe nebo návrh, frontend, backend, databázi a testy. Díky tomu:
+Pro implementaci si tým rozdělil práci podle funkčních částí systému (storek v Jiře), ne podle vrstev. Každý člen dodal svou funkční část celou: wireframe nebo návrh, frontend, backend, databázi a testy. Díky tomu:
 
 - každý člen prakticky pracoval se všemi vrstvami architektury a je zastupitelný (zadání kap. 10),
 - funkční části se propojují přes dohodnutá rozhraní REST API, takže integrace ověřuje architekturu (riziko R6),
 - přínos každého člena je dohledatelný v Jiře i v Gitu podle klíče úkolu v názvu větve a commitu.
 
-| Člen | Funkční část (epik) | Případ užití | Dílčí úkoly v Jiře |
+| Člen | Funkční část (storka v Jiře) | Případ užití | Tasky v Jiře |
 | --- | --- | --- | --- |
-| Kryštof Kristuf | Registrace, přihlášení a session (KAN-46) | UC12 | KAN-100 až KAN-117, KAN-131 až KAN-133 |
+| Kryštof Kristuf | Registrace, přihlášení a session (KAN-46) | UC12 | KAN-75 až KAN-79, KAN-100 až KAN-117, KAN-131 až KAN-133 |
 | Honza Sebroň | Přehled projektů a úkolů člena (KAN-47) | UC06 | KAN-80 až KAN-84 |
-| Vladimír Pospíšil | Založení projektu a týmu (KAN-48) | UC04 | KAN-86 až KAN-89 |
+| Honza Sebroň | Správa úkolů na nástěnce (KAN-166) | UC05 | KAN-167 až KAN-172 |
+| Vladimír Pospíšil | Založení projektu a týmu (KAN-48) | UC04 | KAN-85 až KAN-89, KAN-145 až KAN-147 |
+| Vladimír Pospíšil | Úvodní dashboard studenta (KAN-148) | UC06 (FP11, FP12) | KAN-149 až KAN-156 |
 | Adam Gebauer | Členové projektu (KAN-50) | UC13 | KAN-90 až KAN-94 |
-| Marek Szczepanik | Kanban nástěnka a oprávnění na ní | UC01, UC06 | KAN-96 až KAN-99, KAN-122 |
+| Marek Szczepanik | Kanban nástěnka a oprávnění na ní (KAN-51) | UC01, UC06 | KAN-96 až KAN-99, KAN-122, KAN-144 |
 
 Stav jednotlivých částí je v dokumentu [prototyp](PROTOTYP.md).
 
@@ -53,7 +55,7 @@ Některé dokumenty nahrál do repozitáře jiný člen, než který je psal, pr
 
 ## Jak tým spolupracuje
 
-- **Jira (prostor Kulíšci):** epiky a dílčí úkoly. Větve a commity k úkolům z Jiry obsahují klíč úkolu, takže Jira ukazuje související kód. Průběžné úpravy kvality celého projektu (například revize dokumentace) se do Jiry nezapisují.
+- **Jira (prostor Kulíšci):** epiky podle oblastí produktu (například Účty, role a oprávnění nebo Úkoly a nástěnka) a společné epiky (Analýza a UX/UI design, Technický základ, Bezpečnost a GDPR, Testování a QA). Pod epikou jsou storky pro zákazníka, jedna storka na případ užití s popisem a akceptačními kritérii, a tasky pro programátory. Definition of Ready a Definition of Done jsou ve vzorové storce KAN-166. Pohled „Epiky, storky, tasky“ je ukazuje rozdělené podle typu. Větve a commity k úkolům z Jiry obsahují klíč úkolu, takže Jira ukazuje související kód. Průběžné úpravy kvality celého projektu (například revize dokumentace) se do Jiry nezapisují.
 - **GitHub:** jedna větev na úkol, sloučení do `main` přes pull request se schválením od dalších členů. CI spouští build a testy u každého pull requestu. Pull requesty se slučují merge commitem, aby zůstala vidět postupná práce každého člena.
 - **Discord:** pravidelné schůzky týmu a hlášení chyb při společném testování.
 

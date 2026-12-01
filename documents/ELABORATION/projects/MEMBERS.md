@@ -6,7 +6,7 @@ studenta podle e-mailu a po potvrzení v řádku odebere běžného člena. Na s
 vede odkaz „Nastavení projektu“ na nástěnce, který vidí jen vedoucí (API projektu
 vrací `isLeader`). Zpět vede drobečková navigace „Moje projekty / Nástěnka“.
 
-Části epiku: wireframe KAN-90, frontend KAN-91, backend KAN-92, databáze KAN-93,
+Tasky storky KAN-50: wireframe KAN-90, frontend KAN-91, backend KAN-92, databáze KAN-93,
 testy KAN-94. Testovací scénáře jsou v
 [TESTING/areas/teams](../../TESTING/areas/teams/PROJECT_MEMBERS.md).
 
@@ -69,7 +69,7 @@ Chyby mají tvar ProblemDetails s polem `code`:
 | `413` | `PAYLOAD_TOO_LARGE` | Tělo POST větší než 16 KiB. |
 | `415` | `UNSUPPORTED_MEDIA_TYPE` | Tělo POST není `application/json`. |
 | `422` | `ACCOUNT_NOT_FOUND` | Žádný aktivní účet s tímto e-mailem. |
-| `422` | `ACCOUNT_NOT_STUDENT` | Účet je typu `TEACHER`. Vyučující dostanou přístup přes UC09, který není součástí tohoto epiku. |
+| `422` | `ACCOUNT_NOT_STUDENT` | Účet je typu `TEACHER`. Vyučující dostanou přístup přes UC09, který není součástí této storky. |
 
 ## Frontend
 
@@ -103,16 +103,16 @@ seznam znovu načte.
   `project_member_student_required`, pravidlo `AccountNotStudent` v
   `ProjectMemberService`, jeho testy a zprávu na frontendu.
 
-## Poznámky pro navazující epiky
+## Poznámky pro navazující storky
 
-**Epik 3, zakládání projektu (Vladimír):**
+**KAN-48, zakládání projektu (Vladimír):**
 - Zakladatele vložte do `project_member` s `is_leader = TRUE` **ve stejné
   transakci** jako projekt (UC04: žádný projekt bez týmu). PR #17 to už dělá.
 - `POST /api/projects` musí předem odmítnout účet typu `TEACHER` srozumitelnou
   chybou `4xx`. Jinak transakci zastaví trigger `project_member_student_required`
   a API vrátí `500`.
 
-**Epik 5, nástěnka (Marek):**
+**KAN-51, nástěnka (Marek):**
 - Seznam členů projektu, například pro výběr řešitele, načítejte přes
   `GET /api/projects/{projectId}/members`. Smí ho číst každý člen.
 - Navržené společné pravidlo: `404` = projekt neexistuje **nebo** volající není
