@@ -8,8 +8,9 @@
 | Frontend | dnd-kit | Přetahování úkolů na Kanban nástěnce myší a dotykem. |
 | Frontend | Sass (SCSS) | Styly jednotlivých komponent. |
 | Frontend | TypeScript | Typová kontrola kódu a dat z API. |
-| Frontend | Vite | Vývojový server s HTTPS a proxy na API, produkční sestavení. |
+| Frontend | Vite | Sestavení frontendu pro nasazení (HTML, CSS, JavaScript). |
 | Backend | C#, ASP.NET Core Web API (.NET 10) | REST API, autentizace a oprávnění. |
+| Backend | Kestrel | Webový server ASP.NET Core, vydává sestavený frontend i REST API přes HTTPS. |
 | Backend | REST API, HTTPS, JSON | Komunikace s frontendem. |
 | Databáze | PostgreSQL 17 | Trvalé uložení dat. |
 | Databáze | Dapper, Npgsql | SQL dotazy z backendu a mapování výsledků na objekty v C#. |
@@ -17,7 +18,7 @@
 | Testování | Vitest, Testing Library | Jednotkové a komponentové testy frontendu. |
 | Testování | Playwright | Uživatelské průchody v prohlížeči (E2E). |
 | Infrastruktura | Docker Compose | Lokální PostgreSQL pro celý tým. |
-| Infrastruktura | GitHub Actions | Sestavení, testy, lint a audit závislostí u pull requestů do `main`. |
+| Infrastruktura | GitHub Actions | Sestavení, testy, lint a audit závislostí u pull requestů a pushů do `main`. |
 
 Frontend vyžaduje Node.js 22, backend .NET 10 SDK.
 
@@ -71,7 +72,7 @@ TypeScript je jazyk celého frontendu. Statická typová kontrola odhalí chyby 
 
 ### 3.5 Vite
 
-Vite slouží jako vývojový server a nástroj pro produkční sestavení. Při vývoji běží přes HTTPS a požadavky na `/api/...` předává backendu, takže prohlížeč pracuje s jedním originem a zabezpečenými cookies. Změny v kódu se v prohlížeči projeví okamžitě bez obnovení stránky.
+Vite sestavuje frontend do statických souborů (HTML, CSS, JavaScript). Při sestavení přeloží TypeScript a SCSS a výsledné soubory zmenší. Sestavené soubory při nasazení vydává Kestrel spolu s REST API.
 
 ## 4. Backend
 
@@ -84,11 +85,13 @@ Backend je napsaný v C# nad ASP.NET Core Web API (.NET 10). Framework obsahuje 
 - hashování hesel (`PasswordHasher`, PBKDF2),
 - omezení počtu pokusů o registraci a přihlášení (rate limiting).
 
+Aplikace běží na webovém serveru Kestrel, který je součástí ASP.NET Core. Kestrel přijímá požadavky přes HTTPS a vydává sestavený frontend i REST API na stejném originu, takže aplikace nepotřebuje CORS a může používat zabezpečené cookies.
+
 Silné typování C# zachycuje chyby už při překladu a dovoluje sdílet doménové typy mezi projekty `Api`, `Core` a `Data`. Rozdělení backendu na tyto projekty popisuje [návrh architektury](ARCHITECTURAL_DESIGN.md).
 
 ### 4.2 REST API a JSON
 
-Frontend a backend komunikují přes REST API. API používá metody `GET` (načtení), `POST` (vytvoření, přihlášení), `PUT` (přesun úkolu) a `DELETE` (odebrání člena). Data se přenášejí ve formátu JSON, který se snadno zpracovává v TypeScriptu i v .NET. Komunikace probíhá přes HTTPS i při lokálním vývoji, aby fungovaly zabezpečené cookies.
+Frontend a backend komunikují přes REST API. API používá metody `GET`, `POST`, `PUT` a `DELETE`. Data se přenášejí ve formátu JSON, který se snadno zpracovává v TypeScriptu i v .NET. Komunikace probíhá přes HTTPS, aby fungovaly zabezpečené cookies.
 
 ## 5. Databáze a přístup k datům
 
