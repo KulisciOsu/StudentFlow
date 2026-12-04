@@ -4,14 +4,39 @@
 
 StudentFlow je webová aplikace typu klient–server. Frontend v prohlížeči komunikuje s backendem přes REST API (JSON přes HTTPS). Backend je rozdělený podle odpovědnosti na projekty `StudentFlow.Api`, `StudentFlow.Core` a `StudentFlow.Data` a data ukládá do PostgreSQL.
 
+Diagram ukazuje rozložení a propojení logických a fyzických vrstev při nasazení. Prohlížeč komunikuje pouze s aplikačním serverem: Kestrel vydává sestavený frontend i REST API na stejném originu. Šipky uvnitř backendu ukazují tok požadavku. Závislosti mezi projekty popisuje [kapitola 5](#5-závislosti-mezi-projekty).
+
 ```mermaid
-flowchart TD
-    U["Uživatel"] --> F["Frontend<br/>React + TypeScript"]
-    F -->|"HTTPS, JSON, /api/..."| API["StudentFlow.Api<br/>ASP.NET Core Web API"]
-    API --> C["StudentFlow.Core<br/>doménová pravidla a rozhraní"]
-    API --> D["StudentFlow.Data<br/>SQL přes Dapper"]
-    D --> C
-    D --> DB[("PostgreSQL 17")]
+%%{init: {"flowchart": {"wrappingWidth": 600}}}%%
+flowchart TB
+    PC["🖥️<br/>Klientská stanice<br/>webový prohlížeč"]
+
+    subgraph AS["Aplikační server"]
+        K["Kestrel<br/>ASP.NET Core 10 · .NET 10<br/>Webový server · HTTPS"]
+        CLIENT["studentflow.client<br/>React 19 · TypeScript 6 · SCSS<br/>Uživatelské rozhraní · Komponenty · Volání API"]
+        API["StudentFlow.Api<br/>ASP.NET Core Web API<br/>Controllery · Autentizace · Autorizace · CSRF · Validace vstupů"]
+        CORE["StudentFlow.Core<br/>C# · bez závislostí<br/>Doménová pravidla · Rozhraní pro přístup k datům · DTO"]
+        DATA["StudentFlow.Data<br/>Dapper · Npgsql<br/>Repozitáře · SQL dotazy"]
+    end
+
+    subgraph DS["Databázový server"]
+        DB[("PostgreSQL 17<br/>Tabulky a vazby · SQL migrace")]
+    end
+
+    PC -->|"HTTPS (HTML/CSS/JS, JSON)"| K
+    K -->|"statické soubory"| CLIENT
+    K -->|"hostuje"| API
+    API --> CORE
+    CORE --> DATA
+    DATA -->|"SQL (Npgsql)"| DB
+
+    classDef pc fill:#ffffff,stroke:#333333,color:#111111
+    classDef comp fill:#f3f3f3,stroke:#555555,color:#111111
+    class PC pc
+    class K,CLIENT,API,CORE,DATA,DB comp
+
+    style AS fill:#ffffff,stroke:#333333,stroke-width:2px
+    style DS fill:#ffffff,stroke:#333333,stroke-width:2px
 ```
 
 ## 2. Komponenty
@@ -41,11 +66,14 @@ Důvody volby jednotlivých technologií uvádí [technologický návrh](TECHNOL
 
 ## 4. Průběh požadavku
 
-1. Frontend odešle požadavek na `/api/...`. Ve vývoji ho Vite proxy předá API, takže prohlížeč pracuje s jedním originem a zabezpečenými cookies.
-2. API ověří session, u zápisů také CSRF token, a zvaliduje vstup.
-3. Controller použije pravidla z Core a data získá přes rozhraní, které implementuje Data.
-4. Data provede SQL dotaz nad PostgreSQL a vrátí výsledek.
-5. API vrátí odpověď ve formátu JSON a frontend podle ní aktualizuje rozhraní.
+Obecný průběh požadavku:
+
+1. Při otevření aplikace si prohlížeč přes HTTPS stáhne sestavený `studentflow.client` (HTML, CSS, JavaScript).
+2. `studentflow.client` v prohlížeči volá relativní adresy `/api/...` na stejném originu a posílá data ve formátu JSON.
+3. Kestrel předá požadavek projektu `StudentFlow.Api`, který ověří session, u zápisů také CSRF token, a zvaliduje vstup.
+4. Controller v `StudentFlow.Api` použije doménová pravidla ze `StudentFlow.Core` a data získá přes rozhraní, které implementuje `StudentFlow.Data`.
+5. `StudentFlow.Data` provede přes Dapper a Npgsql SQL dotaz nad PostgreSQL a vrátí výsledek.
+6. `StudentFlow.Api` vrátí odpověď ve formátu JSON nebo chybu jako ProblemDetails a `studentflow.client` podle ní aktualizuje rozhraní.
 
 ## 5. Závislosti mezi projekty
 
@@ -74,7 +102,7 @@ Integrační testy si přes sdílený projekt `StudentFlow.Testing` zakládají 
 ## 7. Zdůvodnění hlavních rozhodnutí
 
 - **Rozdělení backendu na Api, Core a Data.** Pravidla, která musí platit v API i při zápisu do databáze (e-mail, jméno, heslo, oprávnění), jsou na jednom místě v Core. API pracuje s rozhraními, takže controllery i pravidla se testují nad repozitáři v paměti bez databáze.
-- **REST API na stejném originu jako frontend.** Frontend volá relativní adresy `/api/...`, ve vývoji je předává Vite proxy. Prohlížeč tak nepotřebuje CORS a může používat zabezpečené cookies s prefixem `__Host-`.
+- **REST API na stejném originu jako frontend.** Kestrel vydává frontend i API pod jednou adresou a frontend volá relativní adresy `/api/...`. Prohlížeč tak nepotřebuje CORS a může používat zabezpečené cookies s prefixem `__Host-`.
 - **Serverová session v cookie místo tokenu v prohlížeči.** Cookie je `HttpOnly`, takže k ní JavaScript nemá přístup, a odhlášení session zneplatní přímo na serveru. Zápisové požadavky chrání CSRF token.
 - **PostgreSQL s Dapperem a ručně psaným SQL.** Uživatelé, projekty, členství a úkoly jsou provázané vazbami, které relační databáze hlídá cizími klíči a omezeními. Dapper ponechává dotazy pod přímou kontrolou vývojářů.
 - **Schéma v SQL migracích.** Migrace jsou obyčejné SQL soubory, které provádí PostgreSQL v Dockeru i testovací sady. Nepotřebují další nástroj a dají se zkontrolovat v code review.
