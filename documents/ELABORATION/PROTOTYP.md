@@ -4,7 +4,7 @@
 
 Prototyp je první funkční řez celou architekturou: frontend → REST API → doménová pravidla → datová vrstva → PostgreSQL. Podle zadání předmětu má tým do konce prosince 2026 dokončit 20 % technické implementace. Jde o jádro architektury a funkce, které ověřují největší technická rizika, aby zbylých 80 % v letním semestru stavělo na ověřeném základu.
 
-Výchozí stav odpovídá větvi `main` k 22. 11. 2026; opravy A02–A04 jsou zohledněny v [PR #24](https://github.com/KulisciOsu/StudentFlow/pull/24) a po jeho sloučení platí také pro `main`.
+Stav odpovídá větvi `main` k 1. 12. 2026, po sloučení [PR #26](https://github.com/KulisciOsu/StudentFlow/pull/26) (správa úkolů).
 
 ## Co prototyp ověřuje
 
@@ -13,22 +13,22 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | Otázka ze zadání | Výsledek | Doklad |
 | --- | --- | --- |
 | Funguje zvolená technologie? | Ano. React s Vite, ASP.NET Core na .NET 10, PostgreSQL 17 a Dapper fungují společně ve vývojovém prostředí i v CI. | [Vývojové prostředí](../DEVELOPMENT.md), běhy CI v GitHub Actions |
-| Lze propojit komponenty? | Ano. Pět funkčních částí od pěti členů týmu prochází všemi vrstvami a funguje v jedné aplikaci. | Tabulka níže, [rozdělení práce](ROZDELENI_PRACE.md) |
+| Lze propojit komponenty? | Ano. Sedm funkčních částí od pěti členů týmu prochází všemi vrstvami a funguje v jedné aplikaci. | Tabulka níže, [rozdělení práce](ROZDELENI_PRACE.md) |
 | Funguje komunikace s databází? | Ano. Schéma vzniká SQL migracemi, zápisy probíhají v transakcích, integrační testy běží nad skutečnou PostgreSQL 17. | `StudentFlow.Data.IntegrationTests` |
 | Lze využít externí API? | Netýká se. Napojení na externí nástroje je mimo rozsah projektu. | [Rozsah projektu](../INCEPTION/SCOPE_OF_PROJECT.md) |
-| Lze implementovat klíčovou funkcionalitu? | Ano. Kanban nástěnka s přetahováním a ukládáním, přihlášení a role, založení projektu a správa členů. | E2E testy v `src/studentflow.client/tests/` |
+| Lze implementovat klíčovou funkcionalitu? | Ano. Kanban nástěnka s přetahováním a ukládáním, správa úkolů, přihlášení a role, založení projektu a správa členů. | E2E testy v `src/studentflow.client/tests/` |
 
 ## Rozsah prototypu podle případů užití
 
-| UC | Případ užití | Epik v Jiře | Implementoval | Stav | Poznámka |
+| UC | Případ užití | Storka v Jiře (tasky) | Implementoval | Stav | Poznámka |
 | --- | --- | --- | --- | --- | --- |
 | UC12 | Zaregistrovat se a přihlásit | KAN-46 (KAN-100 až KAN-117, KAN-131 až KAN-133) | Kryštof Kristuf | **Hotovo** | Registrace s pravidly hesla a souhlasem se zásadami, přihlášení, „Zůstat přihlášen“, odhlášení, rozcestí podle typu účtu. |
 | UC04 | Založit týmový projekt | KAN-48 (KAN-86 až KAN-89) | Vladimír Pospíšil | **Hotovo** | Projekt, tým, vedoucí a výchozí sloupce vznikají v jedné transakci. |
 | UC13 | Spravovat členy týmu | KAN-50 (KAN-90 až KAN-94) | Adam Gebauer | **Hotovo** | Seznam členů, přidání podle e-mailu, odebrání s potvrzením. |
-| UC06 | Zobrazit projekt a jeho průběh | KAN-47 (KAN-80 až KAN-84) a nástěnka (KAN-96 až KAN-99) | Honza Sebroň, Marek Szczepanik | **Částečně** | Přehled projektů a úkolů člena a nástěnka projektu fungují. Přehled vyučujícího zatím projekty nevypisuje. |
-| UC01 | Aktualizovat stav úkolu | Nástěnka (KAN-96 až KAN-99, KAN-122) | Marek Szczepanik | **Částečně** | Přesun přetažením (na mobilu výběrem sloupce), uložení, oprávnění a vrácení karty při chybě. Historie změn a detekce souběžných změn jsou rozšířením na letní semestr. |
-| UC05 | Spravovat úkoly | Nástěnka – CRUD úkolů (PR #26) | Honza Sebroň | **Hotovo** | Vytváření, úprava a mazání úkolů včetně názvu, popisu, řešitele, priority a termínu. Oprávnění a CSRF kontroluje API. |
-| UC02, UC03, UC07 až UC11, UC14 | ostatní | | | **Letní semestr** | Viz [plán projektu](PLAN_PROJEKTU.md). Komentáře, přílohy a další rozšíření zatím nejsou součástí prototypu. |
+| UC06 | Zobrazit projekt a jeho průběh | KAN-47 (KAN-80 až KAN-84), KAN-148 (KAN-149 až KAN-156) a nástěnka KAN-51 | Honza Sebroň, Vladimír Pospíšil, Marek Szczepanik | **Částečně** | Přehled projektů a úkolů člena, úvodní dashboard studenta a nástěnka projektu fungují. Přehled vyučujícího zatím projekty nevypisuje. |
+| UC01 | Aktualizovat stav úkolu | KAN-51 (KAN-96 až KAN-99, KAN-122) | Marek Szczepanik | **Částečně** | Přesun přetažením (na mobilu výběrem sloupce), uložení, oprávnění a vrácení karty při chybě. Historie změn a detekce souběžných změn jsou rozšířením na letní semestr. |
+| UC05 | Spravovat a přiřazovat úkoly | KAN-166 (KAN-167 až KAN-172), PR #26 | Honza Sebroň | **Hotovo** | Vytváření, úprava a mazání úkolů včetně názvu, popisu, řešitele, priority a termínu. Oprávnění a CSRF kontroluje API. |
+| UC02, UC03, UC07 až UC11, UC14 | ostatní | KAN-179 až KAN-186 | | **Letní semestr** | Viz [plán projektu](PLAN_PROJEKTU.md). Komentáře, přílohy a další rozšíření zatím nejsou součástí prototypu. |
 
 ## Pokrytí požadavků
 
@@ -38,7 +38,7 @@ Zadání (kap. 6.5) uvádí, co má prototyp ověřit. Odpovědi:
 | FP02 Uživatelské role | Částečně | Typ účtu a role v projektu fungují. Vyučující má zatím přístup ke všem nástěnkám, viz omezení A01. |
 | FP03 Správa projektů | Částečně | Založení projektu (UC04). Úprava údajů (UC14) chybí. |
 | FP04 Správa týmů | Hotovo | UC04, UC13 |
-| FP05 až FP07 Úkoly, přiřazení, termíny | Hotovo | UC05 – vytváření, úprava a mazání úkolů, přiřazení řešitele a správa termínů. |
+| FP05 až FP07 Úkoly, přiřazení, termíny | Hotovo | UC05: vytváření, úprava a mazání úkolů, přiřazení řešitele a správa termínů. |
 | FP08 Kanban nástěnka | Hotovo | UC01 v základním rozsahu |
 | FP09, FP10 Komentáře, přílohy | Letní semestr | UC02, UC03, UC08 |
 | FP11 Přehled práce | Hotovo | Úvodní dashboard KAN-148: osobní statistiky, postup projektů, nejbližší termíny, kalendář a původní seznam projektů. |
@@ -70,11 +70,11 @@ Fáze Elaboration má ověřit, že navržená architektura odpovídá problému
 | NP09 Responzivita | Responzivní rozvržení pro počítač, tablet a mobil. Na mobilu se úkol přesouvá výběrem cílového sloupce místo přetahování. | E2E testy pro mobil a tablet (`tablet.spec.ts`, `board.spec.ts`). |
 | NP11 Ochrana osobních údajů | Účet ukládá jen jméno, e-mail a typ účtu. Registrace ukládá verzi a čas potvrzení zásad. | Testy registrace (`registration.spec.ts`, `RegistrationTests.cs`). |
 | R2 Ztráta znalostí po semestru | Oddělené vrstvy s jasnou odpovědností, schéma v čitelných SQL migracích, návod ke spuštění. | Člen, který zůstane, spustí aplikaci podle [DEVELOPMENT.md](../DEVELOPMENT.md) (cíl C10). |
-| R6 Nedostatečná spolupráce | Rozhraní mezi částmi je dané REST API a kontrakty (API kontrakt, OpenAPI), takže každý člen mohl stavět svou funkční část od frontendu po databázi. | Pět epiků od pěti členů funguje v jedné aplikaci (viz [rozdělení práce](ROZDELENI_PRACE.md)). |
+| R6 Nedostatečná spolupráce | Rozhraní mezi částmi je dané REST API a kontrakty (API kontrakt, OpenAPI), takže každý člen mohl stavět svou funkční část od frontendu po databázi. | Sedm funkčních částí od pěti členů funguje v jedné aplikaci (viz [rozdělení práce](ROZDELENI_PRACE.md)). |
 | R7 Nedostatečné testování | Testy po vrstvách: xUnit pro Core, API a Data, Vitest pro frontend, Playwright pro celé průchody. CI je spouští u každého pull requestu. | Výsledky CI v GitHub Actions. |
 | R8 Drag & Drop | Ověřená knihovna `@dnd-kit`, záložní výběr sloupce na mobilu. | E2E testy přesunu, riziko vedené jako mitigované. |
 
-**Závěr ověření:** Architektura pokrývá všechny nefunkční požadavky kromě NP05, pro který zbývá rozhodnout způsob ukládání souborů. Funkce plánované na letní semestr (úkoly, soubory, komentáře, historie, oznámení, milníky) přidávají nové tabulky a endpointy do stávajících vrstev a samotnou architekturu nemění. Prototyp ji ověřil pěti funkčními částmi, které na sebe navazují (viz výše).
+**Závěr ověření:** Architektura pokrývá všechny nefunkční požadavky kromě NP05, pro který zbývá rozhodnout způsob ukládání souborů. Funkce plánované na letní semestr (soubory, komentáře, historie, oznámení, milníky) přidávají nové tabulky a endpointy do stávajících vrstev a samotnou architekturu nemění. Prototyp ji ověřil sedmi funkčními částmi, které na sebe navazují (viz výše).
 
 ## Jak prototyp snížil rizika
 
@@ -91,10 +91,10 @@ Omezení vycházejí z auditu souladu implementace s dokumentací z 20. 11. 2026
 | A03 | Původně pokus vyučujícího o založení projektu končil `500`. | **Vyřešeno v PR #24 (KAN-145).** Vyučující dostane `403 PROJECT_CREATION_FORBIDDEN`, bez zápisu. | Typ účtu se ověřuje před validací vstupu i před transakcí; pokryto unit a integračními testy. |
 | A04 | Původně se lišily limity formuláře a API i povinnost termínu. | **Vyřešeno v PR #24 (KAN-146).** Název projektu do 200 znaků, tým do 120, popis do 1 000; termín povinný a ne v minulosti. | Validace `DueDate` na serveru, `required` a `min` na formuláři; dnešní datum v časové zóně `Europe/Prague`, integrační a E2E testy. |
 | A05 | Přesun úkolu neukládá historii a neupozorní na souběžnou změnu. | Pozdější uložení může přepsat souběžný přesun. | Vyřešeno v dokumentaci: historie a detekce konfliktu jsou rozšířením UC01 na letní semestr. |
-| A06 | Ruční instalační postup nepokrýval všechny migrace. | Po ručním postupu mohly chybět tabulky. | Řeší větev KAN-140 (Marek Szczepanik). |
+| A06 | Ruční instalační postup nepokrýval všechny migrace. | Po ručním postupu mohly chybět tabulky. | **Vyřešeno v PR #20 (KAN-140).** |
 | A07 | ER model připouštěl účet, který je současně členem i vyučujícím. | Rozpor s pravidlem jednoho typu účtu. | Vyřešeno: ER model upraven na jeden typ účtu. |
-| A08, A09 | Návody popisovaly některé hotové funkce jako nehotové a přehled testů byl zastaralý. | Matoucí pro dalšího vývojáře. | Řeší větev KAN-140 (Marek Szczepanik). |
-| A10 | Solution odkazoval na frontend s chybnou velikostí písmen v cestě. | Na Linuxu se frontend ze solution nenačte. | Řeší větev KAN-140 (Marek Szczepanik). |
+| A08, A09 | Návody popisovaly některé hotové funkce jako nehotové a přehled testů byl zastaralý. | Matoucí pro dalšího vývojáře. | **Vyřešeno v PR #20 (KAN-140).** |
+| A10 | Solution odkazoval na frontend s chybnou velikostí písmen v cestě. | Na Linuxu se frontend ze solution nenačte. | **Vyřešeno v PR #20 (KAN-140).** |
 
 ## Rozšíření úvodního dashboardu (KAN-148)
 
@@ -111,10 +111,23 @@ při změně identity se oba studentské přehledy vytvoří znovu.
 Rozhraní je popsáno v [API kontraktu](auth/API_CONTRACT.md), rozsah Jira
 úkolů a známé omezení v [plánu projektu](PLAN_PROJEKTU.md#úvodní-dashboard-kan-148).
 Automatizované testy pokrývají termíny, statistiky, kalendář, navigaci a
-izolaci dat. Výsledky ověření jsou dostupné v GitHub Actions u příslušného PR.
+izolaci dat. Výsledky ověření jsou dostupné v GitHub Actions u PR #25.
 
-Starší omezení přístupu vyučujícího (A01) ani plná správa úkolů a milníků
-nejsou součástí tohoto rozšíření.
+Starší omezení přístupu vyučujícího (A01) ani milníky nejsou součástí tohoto
+rozšíření. Správu úkolů řeší samostatná storka KAN-166 (níže).
+
+## Správa úkolů (UC05, KAN-166)
+
+Na nástěnce jde úkol vytvořit tlačítkem Nový úkol, kliknutím na kartu otevřít
+jeho detail a tam ho upravit nebo smazat. Úkol má název (1 až 200 znaků),
+volitelný popis, řešitele, prioritu a termín, který nesmí být v minulosti.
+
+Oprávnění kontroluje API: vedoucí spravuje všechny úkoly týmu, člen jen své a
+úkol může přiřadit jen sobě, vyučující úkoly nemění. Zápisy vyžadují CSRF token.
+Smazání úkolu přečísluje pořadí zbývajících úkolů ve sloupci v jedné transakci.
+Endpointy popisuje [API kontrakt](auth/API_CONTRACT.md), popis úkolu přidává
+migrace `V20261129_2100__task_description`. Testy pokrývají API, repozitář nad
+PostgreSQL, frontend (Vitest) i E2E nástěnky.
 
 ## Spuštění a testy
 
