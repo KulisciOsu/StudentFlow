@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="1410" viewBox="0 0 1060 1410" role="img" aria-labelledby="title desc">
+<title id="title">StudentFlow – diagram případů užití</title>
+<desc id="desc">14 původních případů užití, 3 aktéři, 20 vazeb a generalizace vedoucího týmu z člena týmu.</desc>
+<rect width="1060" height="1410" fill="#0D1117"/>
+<rect x="297" y="22" width="466" height="1356" rx="13" fill="#E6ECF3" stroke="#A4B5CB" stroke-width="2.4"/>
+<text x="529" y="63" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="30" font-weight="600" fill="#1C4568" >Systém StudentFlow</text>
+<text x="529" y="105" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#266A92" >Společné pro člena a vyučujícího</text>
+<text x="529" y="637" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#228678" >Společné pro člena a vedoucího</text>
+<text x="529" y="1012" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#5868AA" >Operace vedoucího týmu</text>
+<path d="M149,527 C232,527 246,165 274,165 L326,165" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,247 274,247 L326,247" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,329 274,329 L326,329" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,411 274,411 L326,411" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,493 274,493 L326,493" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,575 274,575 L326,575" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,689 274,689 L326,689" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,771 274,771 L326,771" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,853 274,853 L326,853" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,527 C232,527 246,935 274,935 L326,935" fill="none" stroke="#8BAABD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,165 782,165 L732,165" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,247 782,247 L732,247" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,329 782,329 L732,329" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,411 782,411 L732,411" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,493 782,493 L732,493" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M906,341 C835,341 817,575 782,575 L732,575" fill="none" stroke="#6DADC5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,1162 C232,1162 246,1055 274,1055 L326,1055" fill="none" stroke="#8595BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,1162 C232,1162 246,1137 274,1137 L326,1137" fill="none" stroke="#8595BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,1162 C232,1162 246,1219 274,1219 L326,1219" fill="none" stroke="#8595BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M149,1162 C232,1162 246,1301 274,1301 L326,1301" fill="none" stroke="#8595BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M132 1119 V623" stroke="#9AB8D5" stroke-width="2.5" fill="none"/>
+<path d="M132 610 L122 627 L142 627 Z" stroke="#9AB8D5" stroke-width="2.5" fill="#0D1117"/>
+<g transform="translate(100 872) rotate(-90)"><text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="15" font-weight="400" fill="#9AB8D5" >je zároveň členem</text></g>
+<g id="UC12"><title>UC12: Zaregistrovat se a přihlásit</title><ellipse cx="529" cy="165" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="171" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC12: Zaregistrovat se a přihlásit</text>
+</g>
+<g id="UC02"><title>UC02: Přidat komentář nebo zpětnou vazbu</title><ellipse cx="529" cy="247" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="242" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC02: Přidat komentář</text>
+<text x="529" y="264" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >nebo zpětnou vazbu</text>
+</g>
+<g id="UC06"><title>UC06: Zobrazit projekt a jeho průběh</title><ellipse cx="529" cy="329" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="324" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC06: Zobrazit projekt</text>
+<text x="529" y="346" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >a jeho průběh</text>
+</g>
+<g id="UC07"><title>UC07: Přehledová statistika</title><ellipse cx="529" cy="411" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="417" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC07: Přehledová statistika</text>
+</g>
+<g id="UC08"><title>UC08: Stáhnout přílohu</title><ellipse cx="529" cy="493" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="499" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC08: Stáhnout přílohu</text>
+</g>
+<g id="UC11"><title>UC11: Zobrazit a číst oznámení</title><ellipse cx="529" cy="575" rx="203" ry="32" fill="#EAF4FA" stroke="#5C99BA" stroke-width="2.2"/>
+<text x="529" y="581" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC11: Zobrazit a číst oznámení</text>
+</g>
+<g id="UC01"><title>UC01: Aktualizovat stav úkolu</title><ellipse cx="529" cy="689" rx="203" ry="32" fill="#E6F3F0" stroke="#459D91" stroke-width="2.2"/>
+<text x="529" y="695" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC01: Aktualizovat stav úkolu</text>
+</g>
+<g id="UC03"><title>UC03: Přiložit soubor nebo výstup práce</title><ellipse cx="529" cy="771" rx="203" ry="32" fill="#E6F3F0" stroke="#459D91" stroke-width="2.2"/>
+<text x="529" y="766" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC03: Přiložit soubor nebo</text>
+<text x="529" y="788" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >výstup práce</text>
+</g>
+<g id="UC04"><title>UC04: Založit týmový projekt</title><ellipse cx="529" cy="853" rx="203" ry="32" fill="#E6F3F0" stroke="#459D91" stroke-width="2.2"/>
+<text x="529" y="859" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC04: Založit týmový projekt</text>
+</g>
+<g id="UC05"><title>UC05: Spravovat a přiřazovat úkoly</title><ellipse cx="529" cy="935" rx="203" ry="32" fill="#E6F3F0" stroke="#459D91" stroke-width="2.2"/>
+<text x="529" y="941" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC05: Spravovat a přiřazovat úkoly</text>
+</g>
+<g id="UC09"><title>UC09: Zpřístupnit projekt vyučujícímu</title><ellipse cx="529" cy="1055" rx="203" ry="32" fill="#EDF0FA" stroke="#7887C5" stroke-width="2.2"/>
+<text x="529" y="1050" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC09: Zpřístupnit projekt</text>
+<text x="529" y="1072" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >vyučujícímu</text>
+</g>
+<g id="UC10"><title>UC10: Plánovat deadline</title><ellipse cx="529" cy="1137" rx="203" ry="32" fill="#EDF0FA" stroke="#7887C5" stroke-width="2.2"/>
+<text x="529" y="1143" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC10: Plánovat deadline</text>
+</g>
+<g id="UC13"><title>UC13: Spravovat členy týmu</title><ellipse cx="529" cy="1219" rx="203" ry="32" fill="#EDF0FA" stroke="#7887C5" stroke-width="2.2"/>
+<text x="529" y="1225" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC13: Spravovat členy týmu</text>
+</g>
+<g id="UC14"><title>UC14: Upravit údaje projektu</title><ellipse cx="529" cy="1301" rx="203" ry="32" fill="#EDF0FA" stroke="#7887C5" stroke-width="2.2"/>
+<text x="529" y="1307" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18" font-weight="500" fill="#173553" >UC14: Upravit údaje projektu</text>
+</g>
+<g stroke="#DAE6F4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"><circle cx="132" cy="491" r="10"/><path d="M132,502 L132,535 M132,513 L115,527 M132,513 L149,527 M132,535 L115,558 M132,535 L149,558"/></g><text x="132" y="586" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18.5" font-weight="500" fill="#DAE6F4" >Člen týmu</text>
+<g stroke="#DAE6F4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"><circle cx="132" cy="1126" r="10"/><path d="M132,1137 L132,1170 M132,1148 L115,1162 M132,1148 L149,1162 M132,1170 L115,1193 M132,1170 L149,1193"/></g><text x="132" y="1221" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18.5" font-weight="500" fill="#DAE6F4" >Vedoucí týmu</text>
+<g stroke="#DAE6F4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"><circle cx="923" cy="305" r="10"/><path d="M923,316 L923,349 M923,327 L906,341 M923,327 L940,341 M923,349 L906,372 M923,349 L940,372"/></g><text x="923" y="400" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, sans-serif" font-size="18.5" font-weight="500" fill="#DAE6F4" >Vyučující</text>
+</svg>
