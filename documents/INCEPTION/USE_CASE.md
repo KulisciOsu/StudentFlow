@@ -6,61 +6,13 @@ Každý případ užití uvádí funkční požadavky (FP), ze kterých vycház�
 
 ## Diagram případů užití
 
-```mermaid
-flowchart LR
-    subgraph Left ["Role"]
-        Clen["Člen týmu"]
-        Vedouci["Vedoucí týmu"]
-        Vyucujici["Vyučující"]
-    end
 
-    subgraph System ["Systém StudentFlow"]
-        direction TB
-        UC12["UC12: Zaregistrovat se a přihlásit"]
-        UC02["UC02: Přidat komentář nebo zpětnou vazbu"]
-        UC06["UC06: Zobrazit projekt a jeho průběh"]
-        UC07["UC07: Přehledová statistika"]
-        UC08["UC08: Stáhnout přílohu"]
-        UC11["UC11: Zobrazit a číst oznámení"]
-        UC01["UC01: Aktualizovat stav úkolu"]
-        UC03["UC03: Přiložit soubor nebo výstup práce"]
-        UC05["UC05: Spravovat a přiřazovat úkoly"]
-        UC04["UC04: Založit týmový projekt"]
-        UC13["UC13: Spravovat členy týmu"]
-        UC14["UC14: Upravit údaje projektu"]
-        UC09["UC09: Zpřístupnit projekt vyučujícímu"]
-        UC10["UC10: Plánovat deadline"]
-    end
+![UC diagram StudentFlow – světlý režim](StudentFlow_UC_light.svg#gh-light-mode-only)
 
-    %% Generalizace rolí: vedoucí týmu je zároveň členem týmu a dědí jeho případy užití
-    Vedouci -->|je zároveň členem| Clen
+![UC diagram StudentFlow – tmavý režim](StudentFlow_UC_dark.svg#gh-dark-mode-only)
 
-    %% Společné akce pro člena a vedoucího
-    Clen --> UC12
-    Clen --> UC01
-    Clen --> UC02
-    Clen --> UC03
-    Clen --> UC04
-    Clen --> UC05
-    Clen --> UC06
-    Clen --> UC07
-    Clen --> UC08
-    Clen --> UC11
+*Diagram se na GitHubu automaticky zobrazuje ve světlé nebo tmavé variantě podle nastaveného motivu GitHubu. Obě SVG varianty vycházejí ze zdrojového souboru `StudentFlow_UC.puml` a lze je znovu vygenerovat skriptem `scripts/generate_uc_svg.py`.*
 
-    %% Akce, které smí jen vedoucí týmu
-    Vedouci --> UC09
-    Vedouci --> UC10
-    Vedouci --> UC13
-    Vedouci --> UC14
-
-    %% Akce vyučujícího
-    Vyucujici --> UC12
-    Vyucujici --> UC02
-    Vyucujici --> UC06
-    Vyucujici --> UC07
-    Vyucujici --> UC08
-    Vyucujici --> UC11
-```
 
 UC04 spouští člen týmu: kdo projekt založí, stává se jeho vedoucím.
 

@@ -1,0 +1,60 @@
+@startdot
+digraph uc {
+  // Tento soubor drží přesné názvy UC a vazby.
+  // Finální SVG rozložení generuje scripts/generate_uc_svg.py.
+  graph [layout=neato, splines=line, overlap=true, outputorder=edgesfirst, pad=0.36, bgcolor="#FFFFFF", fontname="DejaVu Sans"];
+  node [fontname="DejaVu Sans", fontcolor="#172F4D", fontsize=18, shape=ellipse, style="filled", penwidth=2.1, margin="0.13,0.10", width=6.0, height=0.96, fixedsize=true, pin=true];
+  edge [penwidth=1.6, arrowsize=0.85, arrowhead=none, color="#7CA6BD"];
+  System [shape=box, pos="810,955!", label="", width=7.25, height=25.15, color="#AFBED0", penwidth=2.6, style="rounded", fixedsize=true];
+  SystemName [shape=plaintext, pos="810,1837!", label="Systém StudentFlow", fontname="DejaVu Sans", fontsize=26, fontcolor="#1C4568", style="", fillcolor="transparent", width=6.2, height=0.5];
+  SharedHeading [shape=plaintext, pos="810,1784!", label="Společné pro člena a vyučujícího", fontsize=18, fontcolor="#266A92", style="", fillcolor="transparent", width=7.0, height=0.32];
+  MemberHeading [shape=plaintext, pos="810,1090!", label="Společné pro člena a vedoucího", fontsize=18, fontcolor="#228678", style="", fillcolor="transparent", width=7.0, height=0.32];
+  LeaderHeading [shape=plaintext, pos="810,600!", label="Operace vedoucího týmu", fontsize=18, fontcolor="#5868AA", style="", fillcolor="transparent", width=6.2, height=0.32];
+  Clen [shape=none, pos="210,1280!", label="◯\n╱│╲\n╱ ╲\nČlen týmu", fontname="DejaVu Sans Mono", fontsize=23, fontcolor="#24476C", width=2.7, height=2.15, style="", fillcolor="transparent"];
+  Vedouci [shape=none, pos="210,390!", label="◯\n╱│╲\n╱ ╲\nVedoucí týmu", fontname="DejaVu Sans Mono", fontsize=23, fontcolor="#24476C", width=2.8, height=2.15, style="", fillcolor="transparent"];
+  Vyucujici [shape=none, pos="1430,1410!", label="◯\n╱│╲\n╱ ╲\nVyučující", fontname="DejaVu Sans Mono", fontsize=23, fontcolor="#24476C", width=2.6, height=2.15, style="", fillcolor="transparent"];
+  UC12 [pos="810,1710!", label="UC12: Zaregistrovat se
+a přihlásit", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC02 [pos="810,1600!", label="UC02: Přidat komentář
+nebo zpětnou vazbu", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC06 [pos="810,1490!", label="UC06: Zobrazit projekt
+a jeho průběh", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC07 [pos="810,1380!", label="UC07: Přehledová statistika", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC08 [pos="810,1270!", label="UC08: Stáhnout přílohu", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC11 [pos="810,1160!", label="UC11: Zobrazit a číst
+oznámení", fillcolor="#EAF4FA", color="#5C99BA"];
+  UC01 [pos="810,1010!", label="UC01: Aktualizovat stav úkolu", fillcolor="#E6F3F0", color="#459D91"];
+  UC03 [pos="810,900!", label="UC03: Přiložit soubor nebo
+výstup práce", fillcolor="#E6F3F0", color="#459D91"];
+  UC04 [pos="810,790!", label="UC04: Založit týmový projekt", fillcolor="#E6F3F0", color="#459D91"];
+  UC05 [pos="810,680!", label="UC05: Spravovat a
+přiřazovat úkoly", fillcolor="#E6F3F0", color="#459D91"];
+  UC09 [pos="810,530!", label="UC09: Zpřístupnit projekt
+vyučujícímu", fillcolor="#EDF0FA", color="#7887C5"];
+  UC10 [pos="810,420!", label="UC10: Plánovat deadline", fillcolor="#EDF0FA", color="#7887C5"];
+  UC13 [pos="810,310!", label="UC13: Spravovat členy týmu", fillcolor="#EDF0FA", color="#7887C5"];
+  UC14 [pos="810,200!", label="UC14: Upravit údaje projektu", fillcolor="#EDF0FA", color="#7887C5"];
+  Clen -> UC12 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC02 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC06 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC07 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC08 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC11 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC01 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC03 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC04 [color="#8BAABD", penwidth=1.7];
+  Clen -> UC05 [color="#8BAABD", penwidth=1.7];
+  Vyucujici -> UC12 [color="#6DADC5", penwidth=1.7];
+  Vyucujici -> UC02 [color="#6DADC5", penwidth=1.7];
+  Vyucujici -> UC06 [color="#6DADC5", penwidth=1.7];
+  Vyucujici -> UC07 [color="#6DADC5", penwidth=1.7];
+  Vyucujici -> UC08 [color="#6DADC5", penwidth=1.7];
+  Vyucujici -> UC11 [color="#6DADC5", penwidth=1.7];
+  Vedouci -> UC09 [color="#8595BF", penwidth=1.7];
+  Vedouci -> UC10 [color="#8595BF", penwidth=1.7];
+  Vedouci -> UC13 [color="#8595BF", penwidth=1.7];
+  Vedouci -> UC14 [color="#8595BF", penwidth=1.7];
+  Vedouci -> Clen [arrowhead=empty, arrowsize=1.4, penwidth=2.2, color="#4C6687"];
+  InheritLabel [shape=plaintext, label="je zároveň členem", pos="140,815!", fontname="DejaVu Sans", fontsize=14, fontcolor="#4C6687", style="", fillcolor="transparent"];
+}
+@enddot
